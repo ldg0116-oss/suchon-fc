@@ -541,6 +541,16 @@ details.comment-wrap[open] .cm-sum{margin-bottom:10px}
 .seg-y{display:flex;gap:4px;padding:4px;background:#1a1b21;border-radius:14px;margin-bottom:12px}
 .seg-y button{flex:1;border:none;background:transparent;color:#8b8c96;font:600 13px var(--font-body);padding:9px 0;border-radius:10px;cursor:pointer}
 .seg-y button.on{background:#fff;color:#000}
+.lst-t{width:100%;border-collapse:collapse;font-size:13px}
+.lst-t th{font-size:11px;font-weight:600;color:#8b8c96;text-align:right;padding:6px 4px;border-bottom:1px solid rgba(255,255,255,0.08)}
+.lst-t td{text-align:right;padding:9px 4px;border-bottom:1px solid rgba(255,255,255,0.05);font-variant-numeric:tabular-nums;color:#fff}
+.lst-t th:first-child,.lst-t td:first-child{text-align:left}
+.lst-t td.ok{color:#4cd983}.lst-t td.no{color:#ff8080}.lst-t td.z{color:#55565f}
+.lst-t tr.tot td{font-weight:700;border-bottom:none;border-top:1px solid rgba(255,255,255,0.14)}
+.lst-types{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.lst-types span{font-size:11px;color:#c9cad3;background:#1a1b21;border-radius:10px;padding:6px 10px}
+.lst-types b{color:#fff;font-weight:700}
+
 .dm-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .dm{padding:13px 0;border-radius:14px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.05);color:#fff;font:700 14px var(--font-body);cursor:pointer}
 .dm.on{background:#ff8a2a;border-color:#ff8a2a;color:#000}
@@ -1016,11 +1026,13 @@ textarea{width:100%;padding:12px;font:14px/1.6 var(--font-body);color:#fff;resiz
     </div>
 
     <div class="sg" id="late-sum"></div>
+    <div id="late-stats"></div>
     <div class="card">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
         <div class="ct" style="margin-bottom:0">벌금 내역</div>
         <div style="font-size:10px;color:var(--cl-silver);letter-spacing:1px">미납 우선 정렬</div>
       </div>
+      <div class="seg-y" id="late-filter"></div>
       <div id="late-list"></div>
     </div>
   </div>
@@ -1754,6 +1766,7 @@ function updateNameBanner(){
     if(lateForm) lateForm.style.display='none';
   }
   const dnb=document.getElementById('dues-notice-btn'); if(dnb) dnb.style.display=isAdmin()?'block':'none';
+  if(document.getElementById('s-late')?.classList.contains('on')) renderLate();
   if(typeof renderHomeHero==='function') renderHomeHero();
   if(typeof maybePromptPos==='function') maybePromptPos();
 }
@@ -2115,34 +2128,78 @@ window.deleteLate=async function(id){
   toast('삭제되었습니다');
 };
 
+let lateFilter='all'; // all | unpaid | paid
+window.setLateFilter=function(f){ lateFilter=f; renderLate(); };
 function renderLate(){
   const list=document.getElementById('late-list');
   const sum=document.getElementById('late-sum');
+  const stats=document.getElementById('late-stats');
+  const filt=document.getElementById('late-filter');
   if(!list) return;
+  const admin=isAdmin();
   const items=Object.entries(lates).map(([id,r])=>{
     const {fine,days}=lateFine(r);
     return {id,r,fine,days};
   });
-  // 미납 집계
+  // 집계
   const unpaid=items.filter(x=>!x.r.paid);
+  const paidItems=items.filter(x=>x.r.paid);
   const unpaidTotal=unpaid.reduce((s,x)=>s+x.fine,0);
-  const paidTotal=items.filter(x=>x.r.paid).reduce((s,x)=>s+x.fine,0);
+  const paidTotal=paidItems.reduce((s,x)=>s+x.fine,0);
+  const won=n=>n.toLocaleString();
   if(sum){
     sum.innerHTML=`
-      <div class="sb"><div class="sbv" style="background:linear-gradient(180deg,#fff,#ff8080);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent">${unpaidTotal.toLocaleString()}</div><div class="sbl">미납 벌금 (원)</div></div>
-      <div class="sb"><div class="sbv">${unpaid.length}</div><div class="sbl">미납 건수</div></div>`;
+      <div class="sb"><div class="sbv" style="background:linear-gradient(180deg,#fff,#ff8080);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent">${won(unpaidTotal)}</div><div class="sbl">미납 벌금 (원)</div></div>
+      <div class="sb"><div class="sbv">${unpaid.length}</div><div class="sbl">미납 건수</div></div>`
+      +(admin?`
+      <div class="sb" style="background:radial-gradient(60% 70% at 85% 15%,#3fd08a 0,transparent 70%),radial-gradient(70% 70% at 10% 100%,#06371f 0,transparent 70%),#0e3a25"><div class="sbv">${won(paidTotal)}</div><div class="sbl">납부 완료 (원)</div></div>
+      <div class="sb"><div class="sbv">${paidItems.length}</div><div class="sbl">납부 건수</div></div>`:'');
+  }
+  // 관리자 전용: 납부 통계 (납부해도 기록·합계가 남음)
+  if(stats){
+    if(admin && items.length){
+      const by={}, ty={};
+      items.forEach(({r,fine})=>{
+        const m=by[r.name]||(by[r.name]={n:0,paid:0,unpaid:0});
+        m.n++; if(r.paid) m.paid+=fine; else m.unpaid+=fine;
+        const k=fineType(r).label; const t=ty[k]||(ty[k]={n:0,amt:0}); t.n++; t.amt+=fine;
+      });
+      const rows=Object.entries(by).sort((a,b)=>(b[1].paid+b[1].unpaid)-(a[1].paid+a[1].unpaid)||a[0].localeCompare(b[0],'ko'));
+      const cell=(v,c)=>`<td class="${v?c:'z'}">${won(v)}</td>`;
+      stats.innerHTML=`<div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+          <div class="ct" style="margin-bottom:0">벌금 통계</div>
+          <div style="font-size:11px;color:var(--cl-silver)">관리자 전용 · 누적 ${won(paidTotal+unpaidTotal)}원 · ${items.length}건</div>
+        </div>
+        <div class="lst-types">${Object.entries(ty).sort((a,b)=>b[1].amt-a[1].amt).map(([k,t])=>`<span>${k} <b>${t.n}건</b> · ${won(t.amt)}원</span>`).join('')}</div>
+        <table class="lst-t">
+          <tr><th>이름</th><th>건수</th><th>납부</th><th>미납</th><th>합계</th></tr>
+          ${rows.map(([n,m])=>`<tr><td>${n}</td><td>${m.n}</td>${cell(m.paid,'ok')}${cell(m.unpaid,'no')}<td>${won(m.paid+m.unpaid)}</td></tr>`).join('')}
+          <tr class="tot"><td>합계</td><td>${items.length}</td>${cell(paidTotal,'ok')}${cell(unpaidTotal,'no')}<td>${won(paidTotal+unpaidTotal)}</td></tr>
+        </table>
+      </div>`;
+    }else stats.innerHTML='';
+  }
+  if(filt){
+    const fb=(k,l,n)=>`<button class="${lateFilter===k?'on':''}" onclick="setLateFilter('${k}')">${l} ${n}</button>`;
+    filt.style.display=items.length?'flex':'none';
+    filt.innerHTML=fb('all','전체',items.length)+fb('unpaid','미납',unpaid.length)+fb('paid','완납',paidItems.length);
   }
   if(!items.length){
     list.innerHTML='<div style="font-size:12px;color:rgba(160,176,202,0.4);text-align:center;padding:20px;letter-spacing:0.5px">등록된 벌금이 없습니다</div>';
     return;
   }
+  const shown=lateFilter==='unpaid'?unpaid:lateFilter==='paid'?paidItems:items;
+  if(!shown.length){
+    list.innerHTML=`<div style="font-size:12px;color:rgba(160,176,202,0.4);text-align:center;padding:20px">${lateFilter==='paid'?'납부 완료된 벌금이 없습니다':'미납 벌금이 없습니다'}</div>`;
+    return;
+  }
   // 미납 우선 → 그다음 날짜 최신순
-  items.sort((a,b)=>{
+  shown.sort((a,b)=>{
     if(a.r.paid!==b.r.paid) return a.r.paid?1:-1;
     return b.r.date.localeCompare(a.r.date);
   });
-  const admin=isAdmin();
-  list.innerHTML=items.map(({id,r,fine,days})=>{
+  list.innerHTML=shown.map(({id,r,fine,days})=>{
     const paid=r.paid;
     const penalty=days*LATE_PER_DAY;
     const dayTxt=paid
