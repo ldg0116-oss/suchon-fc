@@ -947,7 +947,7 @@ textarea{width:100%;padding:12px;font:14px/1.6 var(--font-body);color:#fff;resiz
     </div>
     <div class="card">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
-        <div class="ct" style="margin-bottom:0">회비 현황</div>
+        <div class="ct" style="margin-bottom:0" id="fee-title">회비 현황</div>
         <div style="font-size:10px;color:var(--cl-silver);letter-spacing:1px;text-align:right">필드 월 20,000원 · GK·휴면 달 10,000원</div>
       </div>
       <button id="dues-notice-btn" class="btn btn-gold" style="display:none;margin:0 0 14px" onclick="openDuesNotice()">📢 미납자 카톡 공지 만들기</button>
@@ -1372,13 +1372,17 @@ const seasonOf=d=>Math.max(2026,+String(d||'').slice(0,4)||2026);   // 2026년 �
 // 2026 회비·보정값은 원래 자리에 그대로 두고(=보관), 2027부터는 연도별 자리에 새로 쌓음
 const feePath=y=>y<=2026?'suchon/fees':'suchon/feesY/'+y;
 const ovPath=y=>y<=2026?'suchon/statOverrides':'suchon/statOverridesY/'+y;
-const FEE_PATH=feePath(SEASON), OV_PATH=ovPath(SEASON);
+// 회비만 먼저 새해로: 2026-12-22부터 2027년 회비 내역 표시 (스탯·벌금은 1월 1일 0시에 전환)
+const FEE_SEASON=Math.max(SEASON,2027);
+const FEE_PATH=feePath(FEE_SEASON), OV_PATH=ovPath(SEASON);
+function feeCurMonth(){ const t=todayKST(), y=+t.slice(0,4); if(SEASON_PREVIEW) return 1; return y<FEE_SEASON?0:(y===FEE_SEASON?+t.slice(5,7):12); }   // 회비 시즌 시작 전이면 미납 회차 0
 let statSeason=SEASON;      // 통계 계산 기준 시즌 (지난 시즌 최종 기록 계산 때만 잠깐 바뀜)
 let statOvAlt=null;         // statSeason≠SEASON 일 때 쓰는 그 시즌 보정값
 let seasonArchive={};       // suchon/seasons/{연도} = 지난 시즌 최종 기록(고정)
 let statsView=SEASON, matchView=SEASON;   // 통계·경기 탭에서 보고 있는 시즌
 function sGames(){ return games.filter(g=>seasonOf(g.date)===statSeason); }
 function curOv(){ return statSeason===SEASON?statOverrides:(statOvAlt||{}); }
+try{ const _ft=document.getElementById('fee-title'); if(_ft) _ft.textContent=FEE_SEASON+'년 회비 현황'; }catch(e){}
 try{ const _hs=document.getElementById('hdr-season'); if(_hs) _hs.textContent=SEASON+' SEASON'+(SEASON_PREVIEW?' · 미리보기':''); }catch(e){}
 function seasonChips(cur,fn,list){
   const ys=[...new Set([SEASON,...list])].sort((a,b)=>b-a);
@@ -2043,7 +2047,7 @@ function isDormantOn(name,dateStr){          // 그 날짜가 속한 달에 휴�
   const k=String(dateStr||todayKST()).slice(0,7);
   return !!(m.dormMonths&&m.dormMonths[k]);
 }
-function isDormantMonth(name,mon){ return isDormantOn(name,dormKey(SEASON,mon)+'-01'); }   // 이번 시즌 n월
+function isDormantMonth(name,mon){ return isDormantOn(name,dormKey(FEE_SEASON,mon)+'-01'); }   // 회비 시즌 n월
 function monthFeeAt(name,mon){ return isDormantMonth(name,mon)?10000:monthFee(name); }       // 휴면인 달은 1만원
 function feeSum(name,months){ return (months||[]).reduce((a,i)=>a+monthFeeAt(name,i),0); }
 function dormLabel(m){                       // 선수 목록 배지용: "12월·27년 1월"
@@ -2297,7 +2301,7 @@ function renderLate(){
 function overdueMonths(name){
   const paid=fees[name]||{};
   const now=new Date();
-  const curM=SEASON_PREVIEW?1:(seasonOf(todayKST())===SEASON ? +todayKST().slice(5,7) : 12); // 이번 시즌 기준(한국 시간)
+  const curM=feeCurMonth(); // 회비 시즌 기준(한국 시간)
   const arr=[];
   for(let i=1;i<=curM;i++){ if(!paid[i]) arr.push(i); }
   return arr;
@@ -5234,7 +5238,7 @@ function maybePromptPos(){
 
 // ════════ 미납자 카톡 공지 (관리자) ════════
 function duesList(){
-  const curM=SEASON_PREVIEW?1:(seasonOf(todayKST())===SEASON?+todayKST().slice(5,7):12);
+  const curM=feeCurMonth();
   return members.map(m=>{
     let months=[]; try{ months=overdueMonths(m.name)||[]; }catch(e){}
     const fee=feeSum(m.name,months);
