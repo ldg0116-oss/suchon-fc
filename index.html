@@ -2060,6 +2060,9 @@ function dormLabel(m){                       // 선수 목록 배지용: "12월�
 function isDormant(name){ return isDormantOn(name,todayKST()); }   // 오늘 기준(이번 달) 휴면 여부
 // 월 상태값: true=납부, false/미설정=미납, 'x'=납입 불필요(면제)
 // 신규 가입 회원은 가입 전 달을 '불필요'로 표시 → 미납/합계에서 제외
+// 12개월 완납 시 1개월 무료(기존 규칙) · 1년 전체 휴면은 할인 없이 12만 원
+function allDormYear(name){ const m=members.find(x=>x.name===name); if(m&&m.dormant) return true; for(let i=1;i<=12;i++){ if(!isDormantMonth(name,i)) return false; } return true; }
+function freeMonth(name){ return allDormYear(name)?0:monthFee(name); }
 function feeStat(name){
   const f=fees[name]||{};
   let paid=0,exempt=0;
@@ -2068,8 +2071,9 @@ function feeStat(name){
   const required=12-exempt;          // 실제 납부 대상 개월 수
   const allPaid=(paid===required);   // 미납(=false)이 하나도 없음
   const mf=monthFee(name);
-  const amount=feeSum(name,paidM)-(paid>=12?mf:0); // 12개월 완납 시 1개월 무료(기존 규칙) · 휴면인 달은 1만원으로 합산
-  const full=11*mf;                  // 완납 금액 (필드 220,000 · GK 110,000)
+  const fm=freeMonth(name);
+  const amount=feeSum(name,paidM)-(paid>=12?fm:0); // 12개월 완납 시 1개월 무료 · 휴면인 달은 1만원으로 합산
+  const full=feeSum(name,[1,2,3,4,5,6,7,8,9,10,11,12])-fm;   // 완납 금액 (필드 220,000 · GK 110,000 · 1년 휴면 120,000)
   return {paid,exempt,required,allPaid,amount,mf,full};
 }
 window.payFull=async function(name){
@@ -5528,7 +5532,8 @@ const RN_SECTIONS=[
 <p style="margin-top:12px"><b>납부 방식</b> <span class="rn-new">NEW</span></p>
 <table class="rn-tb"><thead><tr><th>구분</th><th>1년 납부</th><th>분기 납부</th></tr></thead><tbody>
 <tr><td>일반 회원</td><td><em>22만 원</em></td><td><em>6만 원</em></td></tr>
-<tr><td>골키퍼</td><td><em>12만 원</em></td><td><em>3만 원</em></td></tr></tbody></table>
+<tr><td>골키퍼</td><td><em>12만 원</em></td><td><em>3만 원</em></td></tr>
+<tr><td>휴면 회원</td><td><em>12만 원</em></td><td><em>3만 원</em></td></tr></tbody></table>
 <ul class="rn-list">
 <li><b>입회비 없음</b> (유니폼 홈/어웨이는 별도 구매) <span class="rn-new">NEW</span></li>
 <li><b>1년 납부</b>는 <em>1월 말일까지</em>, <b>분기 납부</b>는 분기 첫 달(<em>1·4·7·10월</em>) 안에 <span class="rn-new">NEW</span></li>
