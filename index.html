@@ -850,7 +850,7 @@ textarea{width:100%;padding:12px;font:14px/1.6 var(--font-body);color:#fff;resiz
       <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEBAYFBQUGBgYHCQ4JCQgICRINDQoOFRIWFhUSFBQXGiEcFxgfGRQUHScdHyIjJSUlFhwpLCgkKyEkJST/2wBDAQYGBgkICREJCREkGBQYJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCT/wAARCAA8AC4DASIAAhEBAxEB/8QAGgAAAgMBAQAAAAAAAAAAAAAABAUCBgcDAP/EAC8QAAIBAwMCAwcEAwAAAAAAAAECAwAEEQUSITFBBhPBIjJCUWFxgRQVobEjkfD/xAAaAQACAwEBAAAAAAAAAAAAAAACBAABAwUG/8QAKBEAAQMCAwgDAQAAAAAAAAAAAQACEQMhBBIxEyIyQVFxgZEjYbFi/9oADAMBAAIRAxEAPwDErezTGSQAOpPGKhe6jBZARwQmeVh7OeFH37mpXtzHA8aD4BvIH/fKukumWckEepDWbHzi6Ktj7RmI3YzwMAd+T6Us27oXrMU7ZUtw3kD2lieJ7uNNv6S13Dg+y2f9Zpzpl608ELahamJpmIWRQdv2x16VzvIEXW7Y+WmTtJ468mtC07wz4Y1jQJr7Vb65insdkjwROPNfccBkTHK5IBJ6c5wKhdMQNVn8lDO+pUJynLEa87+FS7zToipMfIHJHcfiq5d2218fU+lXJrq2/cXtNq5AIDdxVe1BAZ+MdT6UFN8ro47DNEEJRfXEcjzF2McnwhxgntxT/wAE6HpOurNLqGpS2U8JXy1woV+O+frgfTqa9ZqkyqHUOvyYA/3VfVni1SNUd1DMwwGxnk0YtoubWpmWudcEjl9rVJ/CXhhrqC4n8QvGUVD5oKMpbfhl2jnjk7uhqeuaV4estMlurbXHlvLZC8MYRWZhuAADj3d2Q2DzjPcVmdzcyjU7aPzpQh2ggOcHk9qMvpZEurKLzX2sxDruOHHHBHegvbsmpDhUm8OE2FySL6Ie1vo01WaWeXY+7IU5LY7YHWirptzBtrDdk4YYI6U9t1iWxil2L5hXl9o3dT360h1SX/KNpzyfSraBqFtWD2CHGRJPvyulnKAo5/ikpbfq0LLhiS3T80fbzBR1x6UrLk6jb4xgA4zkY69xRQkqz91ncfoRV1xqtqARn2eO/U9qMvWkF9YGQBBuO3dwaXXDD90tisC/D7oPzPzom+bF/ZOQSxbGWbceo+X9Cqjh7FWHQKp/tv6FYpJCLRFUkYXpSK8fDAHB5PpR0s7BFBJ+uaUXr7tv3PpUYLJnG1LleiJxjvig3ymoRO6uiKPeIOB1oi3YgA5o+Gd1AwRRJFrNoBfQg+kmup4nv4H3oyjGSckDn70XdTLLNbNCon2NyE3E4yPpxTZLh2PO0/iioJWYjNToei2GGzB7c3EZ06eUFN7QBIccdxj+KVXR2kAfM+lPLo5X81X71jvH3PpUaFWMPNf/2Q==" style="width:30px;height:30px;object-fit:cover;border-radius:3px;border:1px solid rgba(124,140,255,0.4)" alt="SUCHON FC">
       <div>
         <div class="hdr-title">SUCHON FC</div>
-        <span class="hdr-sub">2026 SEASON</span>
+        <span class="hdr-sub" id="hdr-season">2026 SEASON</span>
       </div>
       <div class="rtpill" onclick="forceSync()">
         <div class="rtdot ok" id="rtdot"></div>
@@ -998,6 +998,7 @@ textarea{width:100%;padding:12px;font:14px/1.6 var(--font-body);color:#fff;resiz
 
   <!-- 경기 -->
   <div id="s-match" class="sec">
+    <div id="match-season"></div>
     <div id="match-summary"></div>
     <!-- 경기 상세 (기록·라인업·기여도·출전 명단을 한 화면에서) -->
     <div id="record-wrap" style="display:none">
@@ -1222,9 +1223,10 @@ textarea{width:100%;padding:12px;font:14px/1.6 var(--font-body);color:#fff;resiz
 
     <!-- 통계 -->
   <div id="s-stats" class="sec">
+    <div id="stats-season"></div>
     <div class="sg" id="sum-stats"></div>
     <div class="card">
-      <div class="ct">시즌 기록</div>
+      <div class="ct" id="stats-title">시즌 기록</div>
       <div style="overflow-x:auto">
         <table class="rt">
           <thead><tr><th>이름</th><th>POS</th><th>출전</th><th>G</th><th>A</th><th>회비</th></tr></thead>
@@ -1362,7 +1364,63 @@ let lates={}; // 지각 벌금 기록 {id:{date,name,paid,paidDate,ts}}
 let memberQuery=''; // 선수 검색어
 let overdueShown=false; // 로그인 후 미납 팝업 1회 노출 가드
         // 월 회비
-const SEASON=2026;            // 현재 시즌 연도 (회비 1~12월 기준)
+// ── 시즌: 한국 시간 연도로 자동 전환 (1월 1일 0시에 새 시즌) · ?season=2027 은 미리보기(저장 안 함)
+const _seasonQ=+(new URLSearchParams(location.search).get('season')||0);
+const SEASON_PREVIEW=_seasonQ>=2026&&_seasonQ<=2100;
+const SEASON=SEASON_PREVIEW?_seasonQ:Math.max(2026,+new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Seoul'}).slice(0,4));   // 현재 시즌 연도 (회비 1~12월 기준)
+const seasonOf=d=>Math.max(2026,+String(d||'').slice(0,4)||2026);   // 2026년 이전 기록은 2026 시즌으로
+// 2026 회비·보정값은 원래 자리에 그대로 두고(=보관), 2027부터는 연도별 자리에 새로 쌓음
+const feePath=y=>y<=2026?'suchon/fees':'suchon/feesY/'+y;
+const ovPath=y=>y<=2026?'suchon/statOverrides':'suchon/statOverridesY/'+y;
+const FEE_PATH=feePath(SEASON), OV_PATH=ovPath(SEASON);
+let statSeason=SEASON;      // 통계 계산 기준 시즌 (지난 시즌 최종 기록 계산 때만 잠깐 바뀜)
+let statOvAlt=null;         // statSeason≠SEASON 일 때 쓰는 그 시즌 보정값
+let seasonArchive={};       // suchon/seasons/{연도} = 지난 시즌 최종 기록(고정)
+let statsView=SEASON, matchView=SEASON;   // 통계·경기 탭에서 보고 있는 시즌
+function sGames(){ return games.filter(g=>seasonOf(g.date)===statSeason); }
+function curOv(){ return statSeason===SEASON?statOverrides:(statOvAlt||{}); }
+try{ const _hs=document.getElementById('hdr-season'); if(_hs) _hs.textContent=SEASON+' SEASON'+(SEASON_PREVIEW?' · 미리보기':''); }catch(e){}
+function seasonChips(cur,fn,list){
+  const ys=[...new Set([SEASON,...list])].sort((a,b)=>b-a);
+  if(ys.length<2) return '';
+  return `<div class="seg-y">${ys.map(y=>`<button class="${y===cur?'on':''}" onclick="${fn}(${y})">${y} 시즌</button>`).join('')}</div>`;
+}
+window.setStatsView=function(y){ statsView=+y; renderStats(); };
+window.setMatchView=function(y){ matchView=+y; renderGames(); };
+// ── 지난 시즌 최종 기록 만들기 (그 시즌 경기 + 그 시즌 보정값 + 그 시즌 벌금 감점 · 지금 가중치 기준) ──
+async function buildSeasonArchive(y){
+  const [fs,os]=await Promise.all([get(ref(db,feePath(y))),get(ref(db,ovPath(y)))]);
+  const pf=fs.val()||{}, po=os.val()||{};
+  const keepS=statSeason, keepAlt=statOvAlt;
+  statSeason=y; statOvAlt=po; _tickStats=null;
+  try{
+    const sg=sGames();
+    const w=sg.filter(g=>(g.our||0)>(g.them||0)).length, d=sg.filter(g=>(g.our||0)===(g.them||0)).length;
+    const team={games:sg.length,w,d,l:sg.length-w-d,gf:sg.reduce((a,g)=>a+(g.our||0),0),ga:sg.reduce((a,g)=>a+(g.them||0),0)};
+    const players={};
+    members.forEach(m=>{
+      const cb=contribBreak(m.name); const f=pf[m.name]||{};
+      let paid=0,ex=0; for(let i=1;i<=12;i++){ if(f[i]===true) paid++; else if(f[i]==='x') ex++; }
+      players[m.name]={pos:m.pos||'',played:cb.played,goals:cb.goals,assists:cb.assists,contrib:Math.round(cb.total*10)/10,pen:Math.round((cb.pen||0)*10)/10,feePaid:paid,feeReq:12-ex};
+    });
+    return {season:y,savedAt:Date.now(),savedBy:myName||'',team,players};
+  } finally { statSeason=keepS; statOvAlt=keepAlt; _tickStats=null; }
+}
+// 새 시즌 첫 접속 때 1번만: 지난 시즌 최종 기록을 suchon/seasons/{연도}에 고정 저장 (이미 있으면 그대로)
+async function ensureSeasonArchive(){
+  const y=SEASON-1; if(y<2026 || seasonArchive[y]) return;
+  const a=await buildSeasonArchive(y);
+  if(SEASON_PREVIEW){ seasonArchive=Object.assign({},seasonArchive,{[y]:Object.assign(a,{preview:true})}); if(tabOn('stats')) renderStats(); return; }
+  const cur=await get(ref(db,'suchon/seasons/'+y)); if(cur.exists()) return;
+  await set(ref(db,'suchon/seasons/'+y),a);
+}
+window.resaveSeason=async function(y){
+  if(!isSuperAdmin()){ toast('이동근만 가능합니다'); return; }
+  if(SEASON_PREVIEW){ toast('미리보기에서는 저장하지 않습니다'); return; }
+  if(!confirm(y+' 시즌 최종 기록을 지금 경기 기록으로 다시 저장할까요?')) return;
+  await set(ref(db,'suchon/seasons/'+y),await buildSeasonArchive(y));
+  toast(y+' 시즌 기록 다시 저장 완료');
+};
          // 기본 벌금
 // pen = 기여도 감점 (벌금 등록 시 자동 적용 · 납부해도 유지 · 등록을 삭제하면 사라짐 · 회비 미납은 감점 없음)
 const FINE_TYPES={late:{label:'지각',base:5000,pen:0.5},vote:{label:'투표 미참여',base:5000,pen:0.3},hold:{label:'보류 미확정',base:5000,pen:0.3},gear:{label:'준비물 미지참',base:5000,pen:0.3},fee:{label:'회비 미납',base:5000,pen:0},noshow:{label:'무단 불참',base:20000,pen:2}};
@@ -1431,6 +1489,7 @@ function tryBoot(force){
   const _t=(document.querySelector('.sec.on')||{id:'s-schedule'}).id.replace('s-',''); if(_t!=='schedule'&&_t!=='members'&&_t!=='match') renderTab(_t);
   maybeShowOverdue();   // 미납 팝업(로그인 후 1회)
   scheduleAuto();
+  ensureSeasonArchive().catch(e=>console.warn('season archive',e));
 }
 async function initFirebase(){
   try{
@@ -1496,7 +1555,7 @@ function startListeners(){
       }
     }
   });
-  listen('suchon/fees',snap=>{
+  listen(FEE_PATH,snap=>{
     fees=snap.val()||{};
     if(appReady){
       if(tabOn('fee')) renderFee();
@@ -1540,13 +1599,17 @@ function startListeners(){
     _ld.comments=true; scheduleAuto();
     if(appReady) draw('schedule',renderSchedule);
   });
-  listen('suchon/statOverrides',snap=>{
+  listen(OV_PATH,snap=>{
     statOverrides=snap.val()||{};
     if(appReady){
       draw('members',renderMembers);
       if(tabOn('stats')) renderStats(); // 보정값 변경 시 통계 탭 즉시 반영
       if(tabOn('schedule')) renderHomeHero();
     }
+  });
+  listen('suchon/seasons',snap=>{
+    seasonArchive=snap.val()||{};
+    if(appReady&&tabOn('stats')) renderStats();
   });
   listen('suchon/qFormation',snap=>{
     qFormation=snap.val()||{};
@@ -1833,7 +1896,7 @@ window.addMember=async function(){
   // 선수 등록
   await set(ref(db,'suchon/members/'+id),{id,name,num,pos,pos2});
   // 회비 초기화 (12개월)
-  await set(ref(db,'suchon/fees/'+name),{1:false,2:false,3:false,4:false,5:false,6:false,7:false,8:false,9:false,10:false,11:false,12:false});
+  await set(ref(db,FEE_PATH+'/'+name),{1:false,2:false,3:false,4:false,5:false,6:false,7:false,8:false,9:false,10:false,11:false,12:false});
   // 기존 모든 경기에 해당 선수 미출전으로 추가
   const gameSnap=await get(ref(db,'suchon/games'));
   if(gameSnap.exists()){
@@ -1856,7 +1919,7 @@ window.deleteMember=async function(id){
   // 선수 삭제
   await remove(ref(db,'suchon/members/'+id));
   // 회비 데이터 삭제
-  await remove(ref(db,'suchon/fees/'+m.name));
+  await remove(ref(db,FEE_PATH+'/'+m.name));
   // 모든 경기에서 해당 선수 기록 삭제
   const gameSnap=await get(ref(db,'suchon/games'));
   if(gameSnap.exists()){
@@ -2013,7 +2076,7 @@ window.payFull=async function(name){
   const cur=fees[name]||{};
   const fullPay={};
   for(let i=1;i<=12;i++) fullPay[i]=(cur[i]==='x')?'x':true;
-  await update(ref(db,'suchon/fees/'+name),fullPay);
+  await update(ref(db,FEE_PATH+'/'+name),fullPay);
   toast(name+' 완납 처리 완료 ('+full+'원)');
 };
 window.resetFee=async function(name){
@@ -2021,7 +2084,7 @@ window.resetFee=async function(name){
   if(!confirm(name+' 회비를 전액 초기화하시겠습니까?'))return;
   const reset={};
   for(let i=1;i<=12;i++) reset[i]=false;
-  await update(ref(db,'suchon/fees/'+name),reset);
+  await update(ref(db,FEE_PATH+'/'+name),reset);
   toast(name+' 회비 초기화 완료');
 };
 window.toggleFee=async function(name,month){
@@ -2032,7 +2095,7 @@ window.toggleFee=async function(name,month){
   if(cur===true) nx='x';
   else if(cur==='x') nx=false;
   else nx=true;
-  await update(ref(db,'suchon/fees/'+name),{[month]:nx});
+  await update(ref(db,FEE_PATH+'/'+name),{[month]:nx});
 };
 function renderFee(){
   const list=document.getElementById('fee-list');
@@ -2141,7 +2204,7 @@ function renderLate(){
   const filt=document.getElementById('late-filter');
   if(!list) return;
   const admin=isAdmin();
-  const items=Object.entries(lates).map(([id,r])=>{
+  const items=Object.entries(lates).filter(([,r])=>r&&(seasonOf(r.date)===SEASON||!r.paid)).map(([id,r])=>{   // 이번 시즌 + 지난 시즌 미납분
     const {fine,days}=lateFine(r);
     return {id,r,fine,days};
   });
@@ -2172,7 +2235,7 @@ function renderLate(){
       const cell=(v,c)=>`<td class="${v?c:'z'}">${won(v)}</td>`;
       stats.innerHTML=`<div class="card">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
-          <div class="ct" style="margin-bottom:0">벌금 통계</div>
+          <div class="ct" style="margin-bottom:0">${SEASON} 벌금 통계</div>
           <div style="font-size:11px;color:var(--cl-silver)">관리자 전용 · 누적 ${won(paidTotal+unpaidTotal)}원 · ${items.length}건</div>
         </div>
         <div class="lst-types">${Object.entries(ty).sort((a,b)=>b[1].amt-a[1].amt).map(([k,t])=>`<span>${k} <b>${t.n}건</b> · ${won(t.amt)}원</span>`).join('')}</div>
@@ -2234,7 +2297,7 @@ function renderLate(){
 function overdueMonths(name){
   const paid=fees[name]||{};
   const now=new Date();
-  const curM=now.getFullYear()===2026 ? now.getMonth()+1 : 12; // 2026시즌 기준
+  const curM=SEASON_PREVIEW?1:(seasonOf(todayKST())===SEASON ? +todayKST().slice(5,7) : 12); // 이번 시즌 기준(한국 시간)
   const arr=[];
   for(let i=1;i<=curM;i++){ if(!paid[i]) arr.push(i); }
   return arr;
@@ -2320,18 +2383,21 @@ window.deleteGame=async function(id){
 function renderMatchSummary(){
   // 득점왕·어시왕 등 상세 순위는 통계 탭 한 곳에서만 (중복 제거) — 여기선 한 줄 요약만
   const el=document.getElementById('match-summary'); if(!el) return;
-  const w=games.filter(g=>g.our>g.them).length, d=games.filter(g=>g.our===g.them).length, l=games.length-w-d;
-  const gf=games.reduce((a,g)=>a+(g.our||0),0), ga=games.reduce((a,g)=>a+(g.them||0),0);
+  const ms=document.getElementById('match-season'); if(ms) ms.innerHTML=seasonChips(matchView,'setMatchView',games.map(g=>seasonOf(g.date)));
+  const sg=games.filter(g=>seasonOf(g.date)===matchView);
+  const w=sg.filter(g=>g.our>g.them).length, d=sg.filter(g=>g.our===g.them).length, l=sg.length-w-d;
+  const gf=sg.reduce((a,g)=>a+(g.our||0),0), ga=sg.reduce((a,g)=>a+(g.them||0),0);
   el.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;margin:2px 2px 12px;font-size:11px;color:var(--cl-silver)">
-    <span>시즌 <b style="color:var(--cl-white)">${games.length}경기 · ${w}승 ${d}무 ${l}패</b> · ${gf}득 ${ga}실</span>
+    <span>${matchView} 시즌 <b style="color:var(--cl-white)">${sg.length}경기 · ${w}승 ${d}무 ${l}패</b> · ${gf}득 ${ga}실</span>
     <span onclick="goTab('stats')" style="color:#a9b5ff;cursor:pointer">순위·통계 →</span></div>`;
 }
 function renderGames(){
   renderMatchSummary();
   const c=document.getElementById('game-list');
+  const glist=games.filter(g=>seasonOf(g.date)===matchView);   // 보고 있는 시즌 경기만
 
-  if(!games.length){
-    c.innerHTML='<div style="color:var(--cl-silver);text-align:center;padding:16px;font-size:12px;letter-spacing:1px">등록된 경기가 없습니다</div>';
+  if(!glist.length){
+    c.innerHTML=`<div style="color:var(--cl-silver);text-align:center;padding:16px;font-size:12px;letter-spacing:1px">${matchView} 시즌 경기가 아직 없습니다</div>`;
     return;
   }
 
@@ -2369,10 +2435,10 @@ function renderGames(){
   };
 
   const adminHeader=isAdmin()?`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid rgba(124,140,255,0.2)">
-    <div class="ct" style="margin-bottom:0">경기 목록 · ${games.length}경기</div>
+    <div class="ct" style="margin-bottom:0">경기 목록 · ${glist.length}경기</div>
     <span class="admin-crown">관리자</span>
-  </div><button onclick="openWeightEdit()" style="width:100%;margin-bottom:12px;padding:10px;background:rgba(124,140,255,0.08);border:1px solid var(--cl-border2);border-radius:5px;color:var(--cl-gold);font-size:12px;font-weight:700;cursor:pointer">⚙ 기여도 가중치 설정</button>`:`<div class="ct">경기 목록 · ${games.length}경기</div>`;
-  c.innerHTML=adminHeader+games.map(renderCard).join('');
+  </div><button onclick="openWeightEdit()" style="width:100%;margin-bottom:12px;padding:10px;background:rgba(124,140,255,0.08);border:1px solid var(--cl-border2);border-radius:5px;color:var(--cl-gold);font-size:12px;font-weight:700;cursor:pointer">⚙ 기여도 가중치 설정</button>`:`<div class="ct">경기 목록 · ${glist.length}경기</div>`;
+  c.innerHTML=adminHeader+glist.map(renderCard).join('');
 }
 
 window.selectGame=function(id, scroll=true){
@@ -2749,7 +2815,7 @@ function hasPlayerWeight(name){ const w=playerWeightsOf(name); return !!(w&&(w.g
 // 벌금 감점 합계 (이름별 · 같은 tick 안에서는 1회만 집계)
 function penOf(name){
   const c=_statCache();
-  if(!c.pen){ c.pen=new Map(); Object.values(lates).forEach(r=>{ const v=finePen(r); if(v&&r.name) c.pen.set(r.name,(c.pen.get(r.name)||0)+v); }); }
+  if(!c.pen){ c.pen=new Map(); Object.values(lates).forEach(r=>{ if(!r||seasonOf(r.date)!==statSeason) return; const v=finePen(r); if(v&&r.name) c.pen.set(r.name,(c.pen.get(r.name)||0)+v); }); }
   return c.pen.get(name)||0;
 }
 function contribBreak(name){
@@ -4237,19 +4303,19 @@ function _statCache(){ if(!_tickStats){ _tickStats={s:new Map(),bp:new Map(),pen
 function getStats(name){
   const c=_statCache().s; if(c.has(name)) return c.get(name);
   // 1) 경기 기록에서 자동 집계
-  let played=0,goals=0,assists=0;
-  games.forEach(g=>{const p=g.players&&g.players[name];if(p){if(p.played)played++;goals+=p.goals||0;assists+=p.assists||0;}});
+  let played=0,goals=0,assists=0; const sg=sGames();   // 이번 시즌 경기만
+  sg.forEach(g=>{const p=g.players&&g.players[name];if(p){if(p.played)played++;goals+=p.goals||0;assists+=p.assists||0;}});
   // 2) 수동 보정값(델타)이 있으면 더함 — 음수도 가능 (예: 잘못 입력된 기록 차감)
-  const ov=statOverrides[name];
+  const ov=curOv()[name];
   if(ov){ played+=(ov.played||0); goals+=(ov.goals||0); assists+=(ov.assists||0); }
-  // 음수가 되지 않도록 클램프 + 출전은 전체 경기수를 넘지 못하도록 상한
-  const r={played:Math.min(games.length,Math.max(0,played)),goals:Math.max(0,goals),assists:Math.max(0,assists)};
+  // 음수가 되지 않도록 클램프 + 출전은 시즌 경기수를 넘지 못하도록 상한
+  const r={played:Math.min(sg.length,Math.max(0,played)),goals:Math.max(0,goals),assists:Math.max(0,assists)};
   c.set(name,r); return r;
 }
 // 자동 집계만 (보정값 제외) - override 모달에서 현재값 표시용
 function getAutoStats(name){
   let played=0,goals=0,assists=0;
-  games.forEach(g=>{const p=g.players&&g.players[name];if(p){if(p.played)played++;goals+=p.goals||0;assists+=p.assists||0;}});
+  sGames().forEach(g=>{const p=g.players&&g.players[name];if(p){if(p.played)played++;goals+=p.goals||0;assists+=p.assists||0;}});
   return{played,goals,assists};
 }
 // 골·어시(포지션별) + 포지션기여 단위(쿼터별) + 출전/필드/GK/심판 시간 집계
@@ -4265,7 +4331,8 @@ function getStatsByPos(name){
   let played=0,goals=0,assists=0;
   let fieldQ=0, gkQ=0, refQ=0;                        // 시간(쿼터) — 필드/GK/심판
   const vpos=(x)=>(x==='DF'||x==='MF'||x==='FW'||x==='GK');
-  games.forEach(g=>{
+  const sg=sGames();                                  // 이번 시즌 경기만
+  sg.forEach(g=>{
     const p=g.players&&g.players[name]; if(!p) return;
     const hasQd=Array.isArray(p.qd)&&p.qd.length;
     // ── 골·어시 (qd 있으면 각 쿼터 포지션으로, 없으면 대표/OV/산정) ──
@@ -4294,11 +4361,11 @@ function getStatsByPos(name){
     }
   });
   // 수동 보정값(델타): 포지션기여 = 등록 포지션 1개/경기
-  const ov=statOverrides[name];
+  const ov=curOv()[name];
   if(ov){ const add=ov.played||0; played+=add; if(add>0){ roleSum += roleWof(fixed)*add; fieldQ+=add; }
     const gk=(pw.goal!=null?'OV':fixed), ak=(pw.assist!=null?'OV':fixed);
     gp[gk]+=ov.goals||0; ap[ak]+=ov.assists||0; goals+=ov.goals||0; assists+=ov.assists||0; }
-  played=Math.min(games.length,Math.max(0,played));
+  played=Math.min(sg.length,Math.max(0,played));
   ['DF','MF','FW','GK','OV'].forEach(k=>{ gp[k]=Math.max(0,gp[k]); ap[k]=Math.max(0,ap[k]); });
   const r={played,goals:Math.max(0,goals),assists:Math.max(0,assists),goalsByPos:gp,assistsByPos:ap,
     roleSum:Math.max(0,roleSum), fieldQ, gkQ, refQ};
@@ -4316,7 +4383,7 @@ window.openStatEdit=function(name){
   document.getElementById('stat-auto-display').innerHTML=
     `<div style="font-size:9px;color:var(--cl-gold);letter-spacing:1.5px;margin-bottom:6px">▸ 경기 기록 자동 집계</div>
      <div>출전 <strong style="color:var(--cl-white)">${auto.played}</strong>회 · 골 <strong style="color:#4cd983">${auto.goals}</strong> · 어시 <strong style="color:#a9b5ff">${auto.assists}</strong></div>
-     <div style="font-size:9px;color:rgba(160,176,202,0.6);margin-top:5px">※ 출전 최대치 = 전체 경기수 ${games.length}경기</div>`;
+     <div style="font-size:9px;color:rgba(160,176,202,0.6);margin-top:5px">※ 출전 최대치 = ${SEASON} 시즌 경기수 ${sGames().length}경기</div>`;
   updateStatPreview();
   document.getElementById('stat-edit-modal').style.display='flex';
   // 입력 시 실시간 미리보기
@@ -4333,11 +4400,12 @@ function updateStatPreview(){
   const dg=parseInt(document.getElementById('stat-goals').value)||0;
   const da=parseInt(document.getElementById('stat-assists').value)||0;
   const rawP=auto.played+dp;
-  const fp=Math.min(games.length,Math.max(0,rawP)), fg=Math.max(0,auto.goals+dg), fa=Math.max(0,auto.assists+da);
-  const capped = rawP>games.length;
+  const sgn=sGames().length;
+  const fp=Math.min(sgn,Math.max(0,rawP)), fg=Math.max(0,auto.goals+dg), fa=Math.max(0,auto.assists+da);
+  const capped = rawP>sgn;
   document.getElementById('stat-final-preview').innerHTML=
     `▸ 최종 통계 미리보기: 출전 ${fp} · 골 ${fg} · 어시 ${fa}`
-    + (capped?`<div style="color:#ff8080;font-weight:700;margin-top:4px">⚠ 출전은 전체 경기수(${games.length})를 넘을 수 없어 ${games.length}(으)로 제한됩니다</div>`:'');
+    + (capped?`<div style="color:#ff8080;font-weight:700;margin-top:4px">⚠ 출전은 시즌 경기수(${sgn})를 넘을 수 없어 ${sgn}(으)로 제한됩니다</div>`:'');
 }
 window.closeStatEdit=function(){
   document.getElementById('stat-edit-modal').style.display='none';
@@ -4349,12 +4417,12 @@ window.saveStatEdit=async function(){
   const assists=parseInt(document.getElementById('stat-assists').value)||0;
   // 모두 0이면 보정값 제거 (자동 집계만 사용)
   if(played===0 && goals===0 && assists===0){
-    await remove(ref(db,'suchon/statOverrides/'+name));
+    await remove(ref(db,OV_PATH+'/'+name));
     closeStatEdit();
     toast(name+' 보정값 제거 완료');
     return;
   }
-  await set(ref(db,'suchon/statOverrides/'+name),{played,goals,assists});
+  await set(ref(db,OV_PATH+'/'+name),{played,goals,assists});
   closeStatEdit();
   toast(name+' 보정값 저장 완료');
 };
@@ -4362,7 +4430,7 @@ window.clearStatOverride=async function(){
   const name=document.getElementById('stat-edit-name').value;
   if(!name) return;
   if(!confirm(name+' 선수의 수동 보정값을 제거하시겠습니까?\n경기 기록 자동 집계만 사용하게 됩니다.')) return;
-  await remove(ref(db,'suchon/statOverrides/'+name));
+  await remove(ref(db,OV_PATH+'/'+name));
   closeStatEdit();
   toast(name+' 보정값 제거됨');
 };
@@ -4421,10 +4489,14 @@ window.setSort=function(col){
   renderStats();
 };
 function renderStats(){
-  const total=games.length,wins=games.filter(g=>g.our>g.them).length;
-  const draws=games.filter(g=>g.our===g.them).length;
-  const goals=games.reduce((a,g)=>a+g.our,0);
-  const conceded=games.reduce((a,g)=>a+g.them,0);
+  const ssn=document.getElementById('stats-season'); if(ssn) ssn.innerHTML=seasonChips(statsView,'setStatsView',Object.keys(seasonArchive).map(Number));
+  if(statsView!==SEASON){ renderStatsArchive(statsView); return; }
+  const stt=document.getElementById('stats-title'); if(stt) stt.textContent=SEASON+' 시즌 기록';
+  const sg=sGames();
+  const total=sg.length,wins=sg.filter(g=>g.our>g.them).length;
+  const draws=sg.filter(g=>g.our===g.them).length;
+  const goals=sg.reduce((a,g)=>a+(g.our||0),0);
+  const conceded=sg.reduce((a,g)=>a+(g.them||0),0);
 
   // 득점왕 / 어시왕 계산
   const allStats=members.map(m=>({m,s:getStats(m.name)}));
@@ -4475,6 +4547,49 @@ function renderStats(){
     <th ${thStyle('contrib')} onclick="setSort('contrib')">기여 ${arr('contrib')}</th>
     <th ${thStyle('fee')} onclick="setSort('fee')">회비 ${arr('fee')}</th>
     ${isAdmin()?'<th></th>':''}`;
+}
+
+// 지난 시즌: 저장해 둔 최종 기록(고정)만 보여 줌
+function renderStatsArchive(y){
+  const a=seasonArchive[y]; const stt=document.getElementById('stats-title');
+  if(stt) stt.textContent=y+' 시즌 최종 기록'+(a&&a.preview?' · 미리보기':'');
+  const body=document.getElementById('stats-body'), sum=document.getElementById('sum-stats');
+  if(!a){ sum.innerHTML=''; body.innerHTML=`<tr><td colspan="7" style="text-align:center;color:var(--cl-silver);padding:16px">아직 저장된 기록이 없습니다</td></tr>`; return; }
+  const t=a.team||{}; const P=Object.entries(a.players||{}).map(([n,p])=>({n,p}));
+  const top=k=>P.reduce((b,x)=>(x.p[k]||0)>((b&&b.p[k])||0)?x:b,null);
+  const tg=top('goals'), ta=top('assists'); const perG=t.games?((t.gf||0)/t.games).toFixed(1):'0';
+  sum.innerHTML=`
+    <div class="gt" style="grid-column:span 2"><div class="blob b-blue"></div><div class="in">
+      <div class="g-lab">${y} 팀 득점 · ${t.games||0}경기</div>
+      <div class="g-num" style="margin-top:8px">${t.gf||0}<em> 골</em></div>
+      <div class="g-sub">↗ 경기당 ${perG}골 · 실점 ${t.ga||0} · ${t.w||0}승 ${t.d||0}무 ${t.l||0}패</div></div></div>
+    <div class="gt" style="min-height:118px"><div class="blob b-red"></div><div class="in" style="display:flex;flex-direction:column;justify-content:space-between;height:100%">
+      <div class="g-lab">⚽ 득점왕</div><div><div class="g-num" style="font-size:32px">${tg?tg.p.goals:0}</div><div style="font-size:14px;font-weight:600">${tg?tg.n:'—'}</div></div></div></div>
+    <div class="gt" style="min-height:118px"><div class="blob b-mix"></div><div class="in" style="display:flex;flex-direction:column;justify-content:space-between;height:100%">
+      <div class="g-lab">🅰 어시왕</div><div><div class="g-num" style="font-size:32px">${ta?ta.p.assists:0}</div><div style="font-size:14px;font-weight:600">${ta?ta.n:'—'}</div></div></div></div>`;
+  const key={played:'played',goals:'goals',assists:'assists',contrib:'contrib',fee:'feePaid'}[sortCol]||'contrib';
+  P.sort((x,z)=>{ if(sortCol==='name') return sortAsc?x.n.localeCompare(z.n,'ko'):z.n.localeCompare(x.n,'ko'); const av=x.p[key]||0, bv=z.p[key]||0; return sortAsc?av-bv:bv-av; });
+  body.innerHTML=P.map(({n,p})=>{ const all=p.feePaid>=p.feeReq; return `<tr>
+    <td style="font-weight:700;color:var(--cl-white);white-space:nowrap">${n}</td>
+    <td><span class="badge ${posB(p.pos)}" style="font-size:10px">${posLabel(p.pos)}</span></td>
+    <td style="color:var(--cl-silver)">${p.played||0}</td>
+    <td><span class="badge bgg">${p.goals||0}</span></td>
+    <td><span class="badge bgb">${p.assists||0}</span></td>
+    <td><span class="badge bgo" style="font-family:var(--font-display);font-size:12px">${Math.round(p.contrib||0)}</span></td>
+    <td><span class="badge ${all?'bgg':p.feePaid>0?'bgo':'bgr'}">${all?'완납':(p.feePaid||0)+'/'+(p.feeReq||12)}</span></td>
+    <td></td></tr>`; }).join('')
+    + (isSuperAdmin()&&!a.preview?`<tr><td colspan="8" style="text-align:center;padding:12px"><button class="bsm" onclick="resaveSeason(${y})">지금 기록으로 다시 저장</button><div style="font-size:10px;color:var(--cl-silver);margin-top:6px">저장 ${new Date(a.savedAt||0).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'})} · ${y}년 경기 기록을 고친 경우에만</div></td></tr>`:'');
+  const thead=document.querySelector('#s-stats .rt thead tr');
+  const thStyle=(col)=>`style="cursor:pointer;user-select:none;color:${sortCol===col?'var(--cl-gold)':'var(--cl-silver)'};white-space:nowrap"`;
+  const arr=(col)=>sortCol===col?(sortAsc?'↑':'↓'):'';
+  if(thead) thead.innerHTML=`
+    <th ${thStyle('name')} onclick="setSort('name')">이름 ${arr('name')}</th>
+    <th style="color:var(--cl-silver)">POS</th>
+    <th ${thStyle('played')} onclick="setSort('played')">출전 ${arr('played')}</th>
+    <th ${thStyle('goals')} onclick="setSort('goals')">G ${arr('goals')}</th>
+    <th ${thStyle('assists')} onclick="setSort('assists')">A ${arr('assists')}</th>
+    <th ${thStyle('contrib')} onclick="setSort('contrib')">기여 ${arr('contrib')}</th>
+    <th ${thStyle('fee')} onclick="setSort('fee')">회비 ${arr('fee')}</th><th></th>`;
 }
 
 // ── 일정 & 참석 투표 ──
@@ -4569,10 +4684,10 @@ window.saveMemberEdit=async function(){
   // 이름이 변경된 경우 회비·경기기록 키도 이전
   if(newName!==origName){
     // 회비 이전
-    const feeSnap=await get(ref(db,'suchon/fees/'+origName));
+    const feeSnap=await get(ref(db,FEE_PATH+'/'+origName));
     if(feeSnap.exists()){
-      await set(ref(db,'suchon/fees/'+newName),feeSnap.val());
-      await remove(ref(db,'suchon/fees/'+origName));
+      await set(ref(db,FEE_PATH+'/'+newName),feeSnap.val());
+      await remove(ref(db,FEE_PATH+'/'+origName));
     }
     // 경기 기록 이전
     const gameSnap=await get(ref(db,'suchon/games'));
@@ -4606,7 +4721,7 @@ window.saveMemberEdit=async function(){
     // 벌금 · 기록 보정 · 댓글 · 라인업(쿼터 배치·저장된 경기 라인업)까지 같은 이름으로 이전
     const up3={};
     Object.entries(lates).forEach(([lid,r])=>{ if(r&&r.name===origName) up3['suchon/lates/'+lid+'/name']=newName; });
-    if(statOverrides[origName]){ up3['suchon/statOverrides/'+newName]=statOverrides[origName]; up3['suchon/statOverrides/'+origName]=null; }
+    if(statOverrides[origName]){ up3[OV_PATH+'/'+newName]=statOverrides[origName]; up3[OV_PATH+'/'+origName]=null; }
     Object.entries(commentsData||{}).forEach(([sid,cs])=>Object.entries(cs||{}).forEach(([cid,c])=>{ if(c&&c.name===origName) up3['suchon/comments/'+sid+'/'+cid+'/name']=newName; }));
     const renDeep=v=>{ if(v===origName) return newName; if(Array.isArray(v)) return v.map(renDeep); if(v&&typeof v==='object'){ const o={}; Object.keys(v).forEach(k=>{ o[k===origName?newName:k]=renDeep(v[k]); }); return o; } return v; };
     const qfNew=renDeep(qFormation); if(JSON.stringify(qfNew)!==JSON.stringify(qFormation)) up3['suchon/qFormation']=qfNew;
@@ -4995,9 +5110,10 @@ function renderHomeHero(){
                  :`<button class="bsm" style="background:#fff;color:#000;padding:9px 14px" onclick="showNameModal()">이름 선택</button>`;
   const cta=myStatCard();
   // 전적 · 내 회비
-  const w=games.filter(g=>(g.our||0)>(g.them||0)).length, d=games.filter(g=>(g.our||0)===(g.them||0)).length, l=games.length-w-d;
+  const sgh=sGames();   // 이번 시즌
+  const w=sgh.filter(g=>(g.our||0)>(g.them||0)).length, d=sgh.filter(g=>(g.our||0)===(g.them||0)).length, l=sgh.length-w-d;
   // 내가 출전한 경기 기준 승수·승률
-  const myGames=myName?games.filter(g=>g.players&&g.players[myName]&&g.players[myName].played):[];
+  const myGames=myName?sgh.filter(g=>g.players&&g.players[myName]&&g.players[myName].played):[];
   const myG=myGames.length, myW=myGames.filter(g=>(g.our||0)>(g.them||0)).length, myRate=myG?Math.round(myW/myG*100):0;
   let feeTxt='—', feeCls='';
   if(myName && members.some(m=>m.name===myName)){
@@ -5042,7 +5158,7 @@ function myStatCard(){
   const rk={c:rankOf(me.c,all.map(x=>x.c)),g:rankOf(me.s.goals,all.map(x=>x.s.goals)),a:rankOf(me.s.assists,all.map(x=>x.s.assists)),p:rankOf(me.s.played,all.map(x=>x.s.played))};
   const N=all.length;
   // 참석률 낮으면 독려 (전체 경기 3개 이상부터 · 출전 50% 미만)
-  const lowAtt=games.length>=3 && me.s.played/games.length<0.5;
+  const _sgn=sGames().length; const lowAtt=_sgn>=3 && me.s.played/_sgn<0.5;
   const ns=nextSchedule(); const mv=ns&&(ns.votes||{})[nameKey(myName)];
   const nsOpen=ns&&!games.find(g=>g.scheduleId===ns.id);
   const nudge=(lowAtt||!me.s.played)&&nsOpen&&voteState(ns)==='open'&&(!mv||mv.vote!=='o')&&!isDormantOn(myName,ns.date)?`<div class="h-my-nudge" onclick="scrollToSchedules()">${mdw(ns.date)} vs ${hEsc(ns.opp||'미정')} 참석하기 →</div>`:'';
@@ -5118,7 +5234,7 @@ function maybePromptPos(){
 
 // ════════ 미납자 카톡 공지 (관리자) ════════
 function duesList(){
-  const now=new Date(); const curM=now.getFullYear()===2026?now.getMonth()+1:12;
+  const curM=SEASON_PREVIEW?1:(seasonOf(todayKST())===SEASON?+todayKST().slice(5,7):12);
   return members.map(m=>{
     let months=[]; try{ months=overdueMonths(m.name)||[]; }catch(e){}
     const fee=feeSum(m.name,months);
