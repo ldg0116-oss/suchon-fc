@@ -40,6 +40,7 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&text=0123456789FC&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root{
@@ -333,45 +334,59 @@ select option,select optgroup{background-color:#16171c;color:#f4f7ff}
 ::-webkit-scrollbar-thumb{background:var(--cl-border2);border-radius:3px}
 ::-webkit-scrollbar-thumb:hover{background:var(--cl-gold)}
 
-/* ── SPLASH 2027 (A×C) ── */
-#splash{background:#0b0b0c;display:block;overflow-y:auto;-webkit-overflow-scrolling:touch}
-.sp3-stripes{position:fixed;inset:0;background:repeating-linear-gradient(90deg,#d71a2e 0 38px,#0b0b0c 38px 76px);background-position:center}
-.sp3-shade{position:fixed;inset:0;background:radial-gradient(70% 45% at 50% 18%,rgba(0,0,0,.15),rgba(0,0,0,.55) 80%),linear-gradient(180deg,rgba(0,0,0,.35) 0,rgba(0,0,0,0) 30%,rgba(0,0,0,.35) 60%,rgba(0,0,0,.92) 100%)}
-.sp3-wrap{position:relative;z-index:2;min-height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;padding:calc(22px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom))}
-.sp3-top{text-align:center;animation:floatUp .8s .1s ease both}
-.sp3-season{display:inline-block;background:#d71a2e;color:#fff;font:800 12px 'Inter',sans-serif;letter-spacing:2.5px;padding:6px 12px;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
-.sp3-word{font:italic 900 clamp(58px,19vw,92px)/0.95 'Inter',sans-serif;letter-spacing:-3px;color:#fff;margin-top:10px;text-shadow:0 6px 0 rgba(0,0,0,.25),0 14px 34px rgba(0,0,0,.55)}
-.sp3-fc{font:800 13px 'Inter',sans-serif;letter-spacing:8px;color:#fff;margin-top:8px;padding-left:8px;text-shadow:0 2px 8px rgba(0,0,0,.6)}
-
-@keyframes spBack{from{opacity:0;transform:translate(30px,-10px) rotate(12deg)}to{opacity:1;transform:rotate(5deg)}}
-@keyframes spFront{from{opacity:0;transform:translate(-30px,20px) rotate(-12deg)}to{opacity:1;transform:rotate(-4deg)}}
-@keyframes spFloatB{0%,100%{transform:rotate(5deg) translateY(0)}50%{transform:rotate(4deg) translateY(-6px)}}
-@keyframes spFloatF{0%,100%{transform:rotate(-4deg) translateY(0)}50%{transform:rotate(-3deg) translateY(5px)}}
-.sp3-cards{position:relative;flex:1 1 auto;min-height:190px;margin:12px -18px 14px;overflow:hidden;touch-action:pan-y;cursor:grab}
-.sp3-card{position:absolute;left:50%;top:46%;height:min(86%,calc((100vw - 56px) * 0.75));max-height:330px;aspect-ratio:4/3;border-radius:18px;border:5px solid #fff;overflow:hidden;background:#222;box-shadow:0 18px 40px rgba(0,0,0,.55);transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .7s;transform:translate(-50%,-50%) translateX(140%) rotate(6deg);opacity:0;will-change:transform}
-.sp3-card img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;user-select:none}
-.sp3-card.cur{transform:translate(-50%,-50%) rotate(-2deg);opacity:1;z-index:3}
-.sp3-card.nxt{transform:translate(-50%,-50%) translateX(78%) rotate(4deg) scale(.88);opacity:.5;z-index:2}
-.sp3-card.prv{transform:translate(-50%,-50%) translateX(-140%) rotate(-8deg);opacity:0;z-index:1}
-.sp3-dots{position:absolute;left:0;right:0;bottom:2px;display:flex;justify-content:center;gap:6px;z-index:4}
-.sp3-dots i{width:7px;height:7px;border-radius:4px;background:rgba(255,255,255,.4);transition:all .4s}
-.sp3-dots i.on{width:22px;background:#fff}
-
-@keyframes spTeam{from{opacity:0;transform:translateY(30px) scale(.97)}to{opacity:1;transform:none}}
-.sp3-sheet{position:relative;z-index:3}
-.sp3-sheet{margin-top:auto;background:#fff;color:#111;border-radius:26px;padding:18px 18px 12px;box-shadow:0 20px 50px rgba(0,0,0,.5);animation:floatUp .8s .7s ease both}
-.sp3-next{border-left:4px solid #d71a2e;background:#f4f4f6;border-radius:12px;padding:11px 14px;margin-bottom:14px}
-.sp3-next .k{font:800 11px 'Inter',sans-serif;letter-spacing:1.8px;color:#d71a2e}
-.sp3-next .v{font-size:18px;font-weight:800;color:#000;margin-top:3px;letter-spacing:-0.3px}
-.sp3-next .m{font-size:12.5px;color:#6b6b73;margin-top:2px}
-.sp3-hi{font-size:19px;font-weight:800;color:#000;margin:2px 2px 10px;letter-spacing:-0.4px}
-#sp-name{width:100%;background:#f1f1f4;border:1px solid transparent;color:#000;border-radius:14px;padding:15px 16px;font:500 16px var(--font-body)}
-#sp-name:focus{background:#fff;border-color:#d71a2e;box-shadow:0 0 0 3px rgba(215,26,46,.15);outline:none}
-#sp-name::placeholder{color:#9a9aa2}
-.sp3-btn{width:100%;margin-top:10px;background:#d71a2e;color:#fff;border:none;border-radius:16px;padding:16px;font:800 17px var(--font-body);cursor:pointer;box-shadow:0 8px 20px rgba(215,26,46,.35)}
-.sp3-btn:active{transform:translateY(1px)}
-.sp3-admin{display:block;margin:10px auto 0;background:none;border:none;color:#55555c;font:600 13px var(--font-body);cursor:pointer;padding:6px}
-@media (max-height:720px){.sp3-word{font-size:52px;letter-spacing:-2px}.sp3-fc{margin-top:4px;font-size:11px}.sp3-season{font-size:10.5px;padding:4px 10px}.sp3-sheet{padding:14px 14px 8px}.sp3-next{padding:8px 12px;margin-bottom:10px}.sp3-next .v{font-size:16px}.sp3-hi{font-size:17px;margin-bottom:8px}#sp-name{padding:13px 14px}.sp3-btn{padding:14px}}
+/* ── 표지: 처음 온 사람=팀 사진 · 이름 고른 팀원=내 유니폼 · 경기 날=오늘 스쿼드 (#splash[data-mode]) ── */
+#splash{background:#000;display:block;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.sp-wrap{position:relative;min-height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;background:#000;color:#fff}
+.sp-stage{position:relative;flex:1 1 auto;min-height:270px}
+.sp-photo,.sp-jersey,.sp-squad{display:none}
+#splash[data-mode=photo] .sp-photo,#splash[data-mode=jersey] .sp-jersey,#splash[data-mode=squad] .sp-squad{display:block}
+.sp-photo{position:absolute;inset:0 0 -72px}
+#splash[data-mode=photo] .sp-pic{position:absolute;left:0;top:0;width:100%;aspect-ratio:960/1452;max-height:100%;background:url(cover.jpg) 50% 78%/cover}
+.sp-pic::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.62) 0,rgba(0,0,0,.42) 20%,rgba(0,0,0,.05) 36% 74%,#000 99%)}
+.sp-title{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + clamp(14px,6vh,54px));text-align:center;text-shadow:0 4px 18px rgba(0,0,0,.45)}
+.sp-title b{display:block;font:italic 900 clamp(50px,min(20.5vw,9.8vh),92px)/1 'Inter',sans-serif;letter-spacing:-.045em;transform:translateX(-.1em)}
+.sp-title span{display:block;font:800 13px 'Inter',sans-serif;letter-spacing:8px;padding-left:8px;margin-top:7px}
+.sp-jersey{position:absolute;inset:0 0 -400px;background:repeating-linear-gradient(90deg,#0d0d0f 0 16.667%,#cf1a2d 16.667% 33.333%)}
+.sp-jersey::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,rgba(0,0,0,.42),transparent 26% 72%,rgba(0,0,0,.45))}
+.sp-jersey svg{position:absolute;z-index:1;left:0;top:0;width:100%;height:calc(100% - 400px)}
+.sp-squad{position:absolute;inset:0;background:repeating-linear-gradient(180deg,#1f7a43 0 62px,#1b6f3c 62px 124px)}
+.sp-pitch{position:absolute;inset:calc(env(safe-area-inset-top) + 22px) 14px 14px;border:2.5px solid rgba(255,255,255,.45)}
+.sp-pitch i{position:absolute;left:50%;transform:translateX(-50%);border:2.5px solid rgba(255,255,255,.45)}
+.sp-pitch i:nth-child(1){top:-2.5px;width:54%;height:12%}
+.sp-pitch i:nth-child(2){bottom:-2.5px;width:54%;height:16%}
+.sp-pitch i:nth-child(3){top:50%;width:100%;border-width:2.5px 0 0}
+.sp-pitch i:nth-child(4){top:50%;width:31%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%)}
+.sp-rows{position:absolute;inset:calc(env(safe-area-inset-top) + 26px) 20px 18px;display:flex;flex-direction:column;container-type:size}
+.sp-rows>div{flex:1;display:flex;justify-content:space-evenly;align-items:center}
+.sp-p{width:62px;text-align:center;font-size:12.5px;font-weight:700;line-height:1.2;text-shadow:0 1px 3px rgba(0,0,0,.6);white-space:nowrap}
+.sp-p i{display:flex;align-items:center;justify-content:center;width:38px;height:38px;width:clamp(26px,calc(54cqh / var(--r)),44px);height:clamp(26px,calc(54cqh / var(--r)),44px);margin:0 auto 4px;border-radius:50%;border:2.5px solid #fff;background:linear-gradient(90deg,#0d0d0f 0 25%,#cf1a2d 25% 50%,#0d0d0f 50% 75%,#cf1a2d 75%);font:400 18px/1 Anton,Impact,sans-serif;text-shadow:0 1px 3px #000,0 0 3px #000;box-shadow:0 4px 9px rgba(0,0,0,.3)}
+.sp-p.gk i{background:#f08a1c}
+.sp-p.yb i{font:800 15px/1 var(--font-body)}
+.sp-p.me{color:#ffe066}.sp-p.me i{border-color:#ffe066;color:#fff;box-shadow:0 0 0 3px rgba(255,224,102,.35)}
+.sp-bot{position:relative;z-index:2;padding:4px 24px calc(14px + env(safe-area-inset-bottom))}
+.sp-bot::before{content:"";position:absolute;z-index:-1;left:0;right:0;top:-120px;bottom:-400px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.84) 130px,#000 220px)}
+@media (max-height:820px){#splash[data-mode=jersey] .sp-bot::before{top:-44px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.86) 46px,#000 130px)}}
+#splash[data-mode=squad] .sp-wrap{background:#0c2716}
+#splash[data-mode=squad] .sp-bot{padding-top:20px}
+#splash[data-mode=squad] .sp-bot::before{top:0;background:#0c2716}
+#sp-next{margin-bottom:18px}
+#sp-next b{display:block;font-size:25px;font-weight:800;letter-spacing:-.6px;line-height:1.25}
+#sp-next b em{font-style:normal;color:#ff5263;margin-left:8px;white-space:nowrap}
+#sp-next span{display:block;font-size:14.5px;line-height:1.45;color:#c3c3ca;margin-top:4px;word-break:keep-all}
+#splash[data-mode=squad] #sp-next span{color:#b7cfc0}
+#splash[data-form=off] #sp-form{display:none}
+#sp-hi{font-size:17px;font-weight:700;margin:0 2px 9px}
+#sp-name{width:100%;background:#fff;border:2px solid transparent;color:#000;border-radius:14px;padding:14px 16px;font:500 16px var(--font-body);margin-bottom:10px}
+#sp-name:focus{border-color:#d71a2e;outline:none}
+#sp-name::placeholder{color:#75757e}
+.sp-btn{width:100%;background:#d71a2e;color:#fff;border:none;border-radius:16px;padding:18px;font:800 17px var(--font-body);cursor:pointer}
+#splash[data-mode=squad] .sp-btn{background:#fff;color:#0c2716}
+.sp-btn:active{transform:translateY(1px)}
+.sp-sub{display:flex;justify-content:center;gap:6px;margin-top:4px}
+.sp-sub button{background:none;border:none;color:#b4b4bc;font:500 13.5px var(--font-body);cursor:pointer;padding:13px 12px}
+#splash[data-mode=squad] .sp-sub button{color:#b7cfc0}
+#splash[data-form=on] #sp-other{display:none}
+@media (max-height:720px){.sp-stage{min-height:230px}.sp-title span{font-size:11px;margin-top:4px}#sp-next{margin-bottom:12px}#sp-next b{font-size:21px}#sp-next span{font-size:13.5px}.sp-btn{padding:15px}#sp-hi{font-size:16px;margin-bottom:7px}#sp-name{padding:12px 14px}.sp-p{font-size:11.5px}}
 #loading{background:#000}
 .ld-spin{border-color:rgba(255,255,255,.1);border-top-color:#8f9cff;box-shadow:none}
 /* ════════ 2027 리디자인 (클린 블랙 + 유리 타일 + 루미너스 블루) ════════ */
@@ -618,41 +633,60 @@ textarea{width:100%;padding:12px;font:14px/1.6 var(--font-body);color:#fff;resiz
 </head>
 <body>
 
-<!-- SPLASH (2027 · 매치데이 포스터 × 저지 스트라이프) -->
-<div id="splash">
-  <div class="sp3-stripes"></div><div class="sp3-shade"></div>
-  <div class="sp3-wrap">
-    <div class="sp3-top">
-      <span class="sp3-season">2027 SEASON</span>
-      <div class="sp3-word">SUCHON</div>
-      <div class="sp3-fc">FOOTBALL CLUB</div>
+<!-- 표지 (팀 사진 · 내 유니폼 · 경기 날 스쿼드) -->
+<div id="splash" data-mode="photo" data-form="on">
+  <div class="sp-wrap">
+    <div class="sp-stage">
+      <div class="sp-photo"><div class="sp-pic"></div><div class="sp-title"><b>SUCHON</b><span>FOOTBALL CLUB</span></div></div>
+      <div class="sp-jersey"><svg viewBox="0 0 390 560" preserveAspectRatio="xMidYMin meet" text-anchor="middle" fill="#fff" stroke="#0a0a0b" stroke-linejoin="round" paint-order="stroke" aria-hidden="true">
+        <ellipse cx="195" cy="-22" rx="124" ry="90" fill="#cf1a2d" stroke="none"/><ellipse cx="195" cy="-26" rx="112" ry="80" fill="#050506" stroke="#161618" stroke-width="13"/>
+        <text id="sp-jn" x="200" y="164" font-family="var(--font-body)" font-size="60" font-weight="900" letter-spacing="10" stroke-width="9"></text>
+        <text id="sp-jno" x="195" y="506" font-family="Anton,Impact,sans-serif" font-size="330" stroke-width="16"></text></svg></div>
+      <div class="sp-squad"><div class="sp-pitch"><i></i><i></i><i></i><i></i></div><div class="sp-rows" id="sp-rows"></div></div>
     </div>
-    <div class="sp3-cards" id="sp-cards"><div class="sp3-card" data-i="0"><img alt="" src="splash-1.jpg" width="720" height="540" decoding="async" fetchpriority="high" draggable="false"></div><div class="sp3-card" data-i="1"><img alt="" src="splash-2.jpg" width="720" height="540" decoding="async" draggable="false"></div><div class="sp3-card" data-i="2"><img alt="" src="splash-3.jpg" width="720" height="540" decoding="async" draggable="false"></div>
-      <div class="sp3-dots" id="sp-dots"><i></i><i></i><i></i></div>
-    </div>
-    <div class="sp3-sheet">
-      <div class="sp3-next" id="sp-next" style="display:none"></div>
-      <div class="sp3-hi" id="sp-hi">반가워요, 누구세요?</div>
-      <input id="sp-name" list="sp-dl" placeholder="이름을 선택하세요" autocomplete="off" onkeydown="if(event.key==='Enter')document.getElementById('enter-btn').click()">
-      <datalist id="sp-dl"></datalist>
-      <button class="sp3-btn" id="enter-btn" type="button"><span>입장하기 →</span></button>
-      <button class="sp3-admin" type="button" onclick="splashAdmin()">🔑 관리자 로그인</button>
+    <div class="sp-bot">
+      <div id="sp-next" style="display:none"></div>
+      <div id="sp-form"><div id="sp-hi">반가워요, 누구세요?</div>
+      <input id="sp-name" list="sp-dl" placeholder="이름을 선택하세요" autocomplete="off" aria-labelledby="sp-hi" onkeydown="if(event.key==='Enter')document.getElementById('enter-btn').click()">
+      <datalist id="sp-dl"></datalist></div>
+      <button class="sp-btn" id="enter-btn" type="button"><span>입장하기</span></button>
+      <div class="sp-sub"><button id="sp-other" type="button">다른 이름</button><button type="button" onclick="splashAdmin()">관리자 로그인</button></div>
     </div>
   </div>
 </div>
 
 <script>
+// 표지 그리기: 지난번에 저장해 둔 정보로 바로 그리고, 최신 데이터가 오면 모듈(fillSplash)이 spCover()를 다시 부름
+// c = {nums:{이름:등번호}, next:{date,opp,time,field,att,squad:[{n,no,l}]}}
 (function(){
-  var box=document.getElementById('sp-cards'); if(!box) return;
-  var cards=[].slice.call(box.querySelectorAll('.sp3-card')), dots=[].slice.call(document.querySelectorAll('#sp-dots i'));
-  var n=cards.length, i=0, timer=null;
-  function show(k){ i=(k+n)%n; cards.forEach(function(c,j){ c.className='sp3-card'+(j===i?' cur':j===(i+1)%n?' nxt':j===(i-1+n)%n?' prv':''); }); dots.forEach(function(d,j){ d.className=j===i?'on':''; }); }
-  function auto(){ clearInterval(timer); timer=setInterval(function(){ var sp=document.getElementById('splash'); if(!sp||sp.style.display==='none'){ clearInterval(timer); return; } show(i+1); },4000); }
-  var x0=null;
-  box.addEventListener('pointerdown',function(e){ x0=e.clientX; });
-  box.addEventListener('pointerup',function(e){ if(x0===null) return; var dx=e.clientX-x0; x0=null; if(Math.abs(dx)>30){ show(i+(dx<0?1:-1)); auto(); } else { show(i+1); auto(); } });
-  box.addEventListener('pointercancel',function(){ x0=null; });
-  show(0); auto();
+  var S=document.getElementById('splash'), $=function(i){ return document.getElementById(i); }, asked=false, last={};
+  var esc=function(x){ return String(x==null?'':x).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+  function squadHtml(sq,me){   // 포지션 줄(공격→골키퍼)로 나누고, 한 줄에 5명까지
+    var rows=[];
+    ['FW','MF','DF','GK'].forEach(function(l){ var a=sq.filter(function(p){ return p.l===l; }); var k=Math.ceil(a.length/5), i=0;
+      for(var r=0;r<k;r++){ var c=Math.ceil((a.length-i)/(k-r)); rows.push(a.slice(i,i+c)); i+=c; } });
+    $('sp-rows').style.setProperty('--r',rows.length);
+    document.querySelector('.sp-stage').style.minHeight=Math.max(270,rows.length*56+50)+'px';
+    return rows.map(function(a){ return '<div>'+a.map(function(p){ return '<div class="sp-p'+(p.l==='GK'?' gk':'')+(p.no==='용'?' yb':'')+(p.n===me?' me':'')+'"><i>'+esc(p.no||'')+'</i>'+esc(p.n)+'</div>'; }).join('')+'</div>'; }).join('');
+  }
+  window.spCover=function(c){
+    last=c=c||{}; var me=''; try{ me=localStorage.getItem('suchon_myname')||''; }catch(e){}
+    var t=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Seoul'});
+    var admin=me==='admin', num=(c.nums||{})[me], known=!asked&&(admin||num!=null);
+    var nx=c.next&&c.next.date>=t?c.next:null, sq=nx&&nx.date===t&&(nx.squad||[]).length?nx.squad:null;
+    S.dataset.mode=sq?'squad':(known&&!admin?'jersey':'photo'); S.dataset.form=known?'off':'on';
+    if(sq) $('sp-rows').innerHTML=squadHtml(sq,asked?'':me); else document.querySelector('.sp-stage').style.minHeight='';
+    if(!sq&&known&&!admin){ var nl=me.length; $('sp-jn').textContent=me; $('sp-jn').setAttribute('font-size',nl<=4?60:Math.max(26,Math.floor(270/nl))); $('sp-jno').textContent=num||'FC'; }
+    var inp=$('sp-name'); if(!asked&&me&&!inp.value) inp.value=me;
+    $('enter-btn').firstElementChild.textContent=known?(admin?'관리자로 입장':(sq?me+'님으로 입장':'입장하기')):'입장하기';
+    var el=$('sp-next'); el.style.display=nx?'block':'none';
+    if(nx){ var d=new Date(nx.date+'T00:00:00'), dd=Math.round((d-new Date(t+'T00:00:00'))/86400000), opp=nx.opp&&nx.opp!=='미정'?nx.opp:'';
+      var m=[(d.getMonth()+1)+'월 '+d.getDate()+'일('+'일월화수목금토'[d.getDay()]+')'+(nx.time?' '+nx.time+(/\d$/.test(nx.time)&&nx.time.indexOf(':')<0?'시':''):''),nx.field,sq?'':(nx.att+'명 참석')].filter(Boolean).join(', ');
+      el.innerHTML='<b>'+(sq?'오늘 '+(opp?esc(opp)+'전':'경기')+', '+sq.length+'명 참석':(opp?'vs '+esc(opp):'상대 미정')+'<em>'+(dd===0?'오늘':'D-'+dd)+'</em>')+'</b><span>'+esc(m)+'</span>'; }
+  };
+  $('sp-other').addEventListener('click',function(){ asked=true; $('sp-name').value=''; window.spCover(last); $('sp-name').focus(); });
+  var c0={}; try{ c0=JSON.parse(localStorage.getItem('suchon_cover')||'{}')||{}; }catch(e){}
+  window.spCover(c0);
 })();
 </script>
 <!-- LOADING -->
@@ -1736,24 +1770,25 @@ function setupTabDrag(){
   updTabFade();
 }
 // ── Enter 버튼 이벤트 바인딩 (모듈 로드 완료 후 활성화) ──
-// 첫 화면: 다음 경기 · 이름 목록 (앱 열 때 1회 조회)
+// 표지: 다음 경기 · 이름 목록 · 등번호 · 경기 날 스쿼드 (앱 열 때 1회 조회 → 저장해 두고 다음에 바로 표시)
 (async function fillSplash(){
   const esc=x=>String(x||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const inp=document.getElementById('sp-name');
-  if(inp&&myName&&myName!=='admin'){ inp.value=myName; document.getElementById('sp-hi').textContent=myName+'님, 다시 만나 반가워요'; }
-  if(myName==='admin'&&inp){ document.getElementById('sp-hi').textContent='관리자로 입장합니다'; inp.value='admin'; }
+  const show=c=>{ window.spCover(c); try{ localStorage.setItem('suchon_cover',JSON.stringify(c)); }catch(e){} };
   try{
     const [ss,ms]=await Promise.all([get(ref(db,'suchon/schedules')),get(ref(db,'suchon/members'))]);
-    const mv=(ms&&ms.val&&ms.val())||{};
-    const dl=document.getElementById('sp-dl'); if(dl) dl.innerHTML=Object.values(mv).filter(m=>m&&m.name).map(m=>`<option value="${esc(m.name)}">`).join('');
-    const v=(ss&&ss.val&&ss.val())||{};
-    const t=todayKST(); const ns=Object.values(v).filter(x=>x&&x.date>=t).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')))[0];
-    const el=document.getElementById('sp-next'); if(!el||!ns) return;
-    const att=Object.values(ns.votes||{}).filter(x=>x.vote==='o').length;
-    const d=new Date(ns.date+'T00:00:00'); const wk='일월화수목금토'[d.getDay()];
-    const dd=Math.round((d-new Date(t+'T00:00:00'))/86400000);
-    el.innerHTML=`<div class="k">NEXT MATCH · ${dd===0?'D-DAY':'D-'+dd}</div><div class="v">vs ${esc(ns.opp||'미정')}</div><div class="m">${d.getMonth()+1}월 ${d.getDate()}일(${wk})${ns.time?' '+esc(ns.time):''}${ns.field?' · '+esc(ns.field):''} · 참석 ${att}명</div>`;
-    el.style.display='block';
+    const mem=Object.values((ms&&ms.val&&ms.val())||{}).filter(m=>m&&m.name);
+    const dl=document.getElementById('sp-dl'); if(dl) dl.innerHTML=mem.map(m=>`<option value="${esc(m.name)}">`).join('');
+    const c={nums:Object.fromEntries(mem.map(m=>[m.name,m.num||0])),next:null};
+    const t=todayKST(); const ns=Object.values((ss&&ss.val&&ss.val())||{}).filter(x=>x&&x.date>=t).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')))[0];
+    if(!ns){ show(c); return; }
+    const voted=Object.values(ns.votes||{}).filter(x=>x&&x.vote==='o').map(x=>x.name);
+    const squadOf=names=>names.map(n=>{ const m=mem.find(x=>x.name===n); const l=m?lineOf(m.pos):'MF'; return {n,no:m?(m.num||''):'용',l:['FW','MF','DF','GK'].includes(l)?l:'MF',s:/L$/.test(m&&m.pos||'')?0:/R$/.test(m&&m.pos||'')?2:1}; }).sort((a,b)=>a.s-b.s);   // 명단에 없는 이름 = 용병
+    c.next={date:ns.date,opp:ns.opp||'',time:ns.time||'',field:ns.field||'',att:voted.length};
+    if(ns.date!==t){ show(c); return; }
+    // 경기 날: 경기 기록의 출전 명단(용병·불참 반영)이 기준, 없으면 참석 투표
+    let names=voted;
+    try{ const g=Object.values((await get(ref(db,'suchon/games'))).val()||{}).find(x=>x&&x.scheduleId===ns.id); const pl=g?Object.keys(g.players||{}).filter(n=>g.players[n]&&g.players[n].played):[]; if(pl.length) names=pl; }catch(e){}
+    c.next.squad=squadOf(names); show(c);
   }catch(e){}
 })();
 window.splashEnter=function(){
@@ -1767,7 +1802,7 @@ window.splashEnter=function(){
   }
   window.enterApp();
 };
-window.splashAdmin=function(){ const inp=document.getElementById('sp-name'); if(inp) inp.value='admin'; splashEnter(); };
+window.splashAdmin=function(){ const inp=document.getElementById('sp-name'), prev=inp?inp.value:''; if(inp) inp.value='admin'; splashEnter(); if(inp&&!adminUnlocked) inp.value=prev; };   // 비밀번호 취소 → 원래 이름으로
 const _enterBtn = document.getElementById('enter-btn');
 if(_enterBtn){
   _enterBtn.addEventListener('click', function(){ window.splashEnter(); });
