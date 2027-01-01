@@ -1362,7 +1362,7 @@ const INIT_SCHEDULES = [
 let members=[],games=[],fees={},schedules=[],statOverrides={},qSel=new Set(),appReady=false;
 let lates={}; // 지각 벌금 기록 {id:{date,name,paid,paidDate,ts}}
 let memberQuery=''; // 선수 검색어
-let overdueShown=false; // 로그인 후 미납 팝업 1회 노출 가드
+let overdueShown=false; // 미납 팝업 노출 가드 (한 번 들어올 때 1회 · 앱으로 돌아오면 다시 풀림)
         // 월 회비
 // ── 시즌: 한국 시간 연도로 자동 전환 (1월 1일 0시에 새 시즌) · ?season=2027 은 미리보기(저장 안 함)
 const _seasonQ=+(new URLSearchParams(location.search).get('season')||0);
@@ -2322,21 +2322,24 @@ function overdueMonths(name){
   return arr;
 }
 let _overdueTimer=null;
+const overdueOpen=()=>document.getElementById('overdue-modal').style.display==='flex';
+// 앱으로 다시 들어올 때마다(다른 앱에 갔다 오거나 화면을 다시 켤 때) 미납이 남아 있으면 팝업을 다시 띄움
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState!=='visible'||!appReady||overdueOpen()) return; overdueShown=false; maybeShowOverdue(); });
 function maybeShowOverdue(){
   // 회비·지각 데이터가 함께 도착하도록 잠깐 모아서 1회만 실행
-  if(overdueShown || !appReady || !myName) return;
+  if((overdueShown && !overdueOpen()) || !appReady || !myName) return;
   if(_overdueTimer) clearTimeout(_overdueTimer);
   _overdueTimer=setTimeout(runOverdueCheck,700);
 }
 function runOverdueCheck(){
-  if(overdueShown || !appReady || !myName) return;
+  if((overdueShown && !overdueOpen()) || !appReady || !myName) return;   // 떠 있는 중에 납부 처리되면 내용 갱신·닫기
   // 등록된 회원이 아닐 수 있음(관리자 임의 이름 등) — 회원일 때만
   if(!members.some(m=>m.name===myName)) return;   // admin 등 비회원은 팝업 없음
   overdueShown=true;
   const months=overdueMonths(myName);
   const feeAmt=feeSum(myName,months);
   const late=lateOwed(myName);
-  if(feeAmt===0 && late.total===0) return; // 미납 없음 → 팝업 생략
+  if(feeAmt===0 && late.total===0){ if(overdueOpen()) document.getElementById('overdue-modal').style.display='none'; return; } // 미납 없음 → 팝업 생략
   showOverdue(myName, months, feeAmt, late);
 }
 function showOverdue(name, months, feeAmt, late){
