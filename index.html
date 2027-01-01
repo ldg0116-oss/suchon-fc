@@ -678,15 +678,20 @@ textarea{width:100%;padding:12px;font:14px/1.6 var(--font-body);color:#fff;resiz
 // 표지 그리기: 지난번에 저장해 둔 정보로 바로 그리고, 최신 데이터가 오면 모듈(fillSplash)이 spCover()를 다시 부름
 // c = {nums:{이름:등번호}, next:{date,opp,time,field,uni,att, names:[경기 날 명단], q:[쿼터별 {f:[{n,no,x,y,p}],s:[{o,i,p}],r:심판}]}}
 (function(){
-  var S=document.getElementById('splash'), $=function(i){ return document.getElementById(i); }, asked=false, last={}, base=0, shown='', V=$('sp-v'), T=$('sp-track');
+  var S=document.getElementById('splash'), $=function(i){ return document.getElementById(i); }, asked=false, last={}, tmr=0, base=0, shown='', V=$('sp-v'), T=$('sp-track');
   var esc=function(x){ return String(x==null?'':x).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
   // 팀 영상: 평소 표지에서만 재생(소리는 버튼으로). 재생이 막히거나 늦으면(절전 모드 등) 대기 화면(cover-poster.jpg)이 보이고, 화면을 누르면 재생
   function playV(){ if(S.dataset.mode!=='video'||S.classList.contains('fade')) return; if(!V.getAttribute('src')) V.src='cover.mp4'; var p=V.play(); if(p&&p.catch) p.catch(still); setTimeout(still,2500); }
   function still(){ if(S.dataset.mode==='video'&&!V.classList.contains('on')) V.parentNode.classList.add('still'); }
   V.muted=true; V.addEventListener('playing',function(){ V.classList.add('on'); });
   S.addEventListener('click',function(){ if(V.paused) playV(); });
-  document.addEventListener('visibilitychange',function(){ if(!document.hidden) playV(); });
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden&&!S.classList.contains('fade')){ playV(); redraw(); } });
   $('sp-snd').addEventListener('click',function(){ V.muted=!V.muted; this.setAttribute('aria-pressed',String(!V.muted)); });
+  function redraw(){ if(S.classList.contains('fade')) return; window.spCover(last); if(window.spFill) window.spFill(); }   // 표지를 켜 둔 채 공개 시각이 되거나 다시 돌아오면 최신 라인업으로
+  // 시작 시각 읽기: '13-15' '19-21시' '12:10' '10시50~' '킥오프 12:10' '오후 7시' → {h,m} (못 읽으면 null)
+  function startAt(x){ var a=/(\d{1,2})(?:\s*[:시]\s*(\d{1,2}))?/.exec(x||''); if(!a) return null; var h=+a[1], m=+(a[2]||0); if(/오후|저녁|밤/.test(x)&&h<12) h+=12; return h<24&&m<60?{h:h,m:m}:null; }
+  function hm(h,m){ return h+'시'+(m?' '+m+'분':''); }
+  var OPEN_H=2;   // 라인업 공개: 경기 시작 몇 시간 전부터 (시간이 안 적힌 경기는 바로 공개)
   // 오늘 내 출전표: 쿼터별 내 자리
   function myPos(q,me){ var a=q.f.filter(function(p){ return p.n===me; })[0]; if(a) return a.p; if(q.s.some(function(x){ return x.i===me; })) return '교체'; return me&&q.r===me?'심판':''; }
   function r01(v,a,b){ return Math.max(0,Math.min(1,(v-a)/(b-a))).toFixed(3); }
@@ -700,12 +705,12 @@ textarea{width:100%;padding:12px;font:14px/1.6 var(--font-body);color:#fff;resiz
   function mark(){ var k=Math.round(T.scrollLeft/(T.clientWidth||1)); [].forEach.call($('sp-dots').children,function(d,i){ d.className=i===k?'on':''; }); [].forEach.call($('sp-chips').querySelectorAll('button'),function(b,i){ b.setAttribute('aria-pressed',String(i+base===k)); }); return k; }
   T.addEventListener('scroll',mark,{passive:true});
   $('sp-chips').addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; var k=+b.dataset.q+base; if(mark()===k&&base) k=0; T.scrollTo({left:k*T.clientWidth,behavior:'smooth'}); });
-  function drawMatch(nx,me,jersey){
-    var q=nx.q||[], names=nx.names||[], key=JSON.stringify([q,names,me,jersey]); if(key===shown) return;
+  function drawMatch(q,names,me,jersey,msg){
+    var key=JSON.stringify([q,names,me,jersey,msg]); if(key===shown) return;
     var first=!T.querySelector('.sp-q'); shown=key; base=jersey?1:0; $('sp-p0').style.display=jersey?'':'none';
     var mine=q.map(function(x){ return myPos(x,me); }), inIt=names.indexOf(me)>=0||mine.some(Boolean);
     $('sp-qs').innerHTML=q.map(function(x,i){ return pageHtml(x,i,me,names); }).join('');
-    $('sp-chips').innerHTML=q.length?q.map(function(x,i){ var t=inIt?(mine[i]||(x.f.length?'휴식':'미정')):''; return '<button type="button" data-q="'+i+'" aria-pressed="false"'+(t==='휴식'||t==='미정'?' class="off"':'')+'>'+(t?'<b>'+t+'</b><span>'+(i+1)+'쿼터</span>':'<b>'+(i+1)+'쿼터</b>')+'</button>'; }).join(''):'<p>쿼터 라인업이 나오면 여기에 내 자리가 표시돼요</p>';
+    $('sp-chips').innerHTML=q.length?q.map(function(x,i){ var t=inIt?(mine[i]||(x.f.length?'휴식':'미정')):''; return '<button type="button" data-q="'+i+'" aria-pressed="false"'+(t==='휴식'||t==='미정'?' class="off"':'')+'>'+(t?'<b>'+t+'</b><span>'+(i+1)+'쿼터</span>':'<b>'+(i+1)+'쿼터</b>')+'</button>'; }).join(''):'<p>'+msg+'</p>';
     $('sp-dots').innerHTML=q.length?Array(q.length+base+1).join('<i></i>'):'';
     if(first&&q.length&&jersey) T.classList.add('nudge');
     mark();
@@ -714,15 +719,17 @@ textarea{width:100%;padding:12px;font:14px/1.6 var(--font-body);color:#fff;resiz
     last=c=c||{}; var me=''; try{ me=localStorage.getItem('suchon_myname')||''; }catch(e){}
     var t=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Seoul'});
     var admin=me==='admin', num=(c.nums||{})[me], known=!asked&&(admin||num!=null);
-    var nx=c.next&&c.next.date>=t?c.next:null, day=!!nx&&nx.date===t, mem=known&&!admin, match=day&&(mem||(known&&!!nx.q));
+    var nx=c.next&&c.next.date>=t?c.next:null, day=!!nx&&nx.date===t, mem=known&&!admin;
+    var at=day?startAt(nx.time):null, op=at?at.h*60+at.m-OPEN_H*60:0, wait=at?Date.parse(t+'T00:00:00+09:00')+op*60000-Date.now():0, q=day&&wait<=0&&nx.q||[], match=day&&(mem||(known&&q.length>0));
+    clearTimeout(tmr); if(wait>0) tmr=setTimeout(redraw,wait+1000);
     S.dataset.mode=match?'match':'video'; S.dataset.form=known?'off':'on';
     if(mem){ var nl=me.length; $('sp-jn').textContent=me; $('sp-jn').setAttribute('font-size',nl<=4?60:Math.max(26,Math.floor(270/nl))); $('sp-jno').textContent=num||'FC'; }
-    if(match) drawMatch(nx,admin?'':me,mem);
+    if(match) drawMatch(q,nx.names||[],admin?'':me,mem,wait>0?'라인업은 '+hm(Math.floor(op/60),op%60)+'에 공개돼요':'쿼터 라인업이 나오면 여기에 내 자리가 표시돼요');
     var inp=$('sp-name'); if(!asked&&me&&!inp.value) inp.value=me;
     $('enter-btn').firstElementChild.textContent=known?(admin?'관리자로 입장':me+'님으로 입장'):'입장하기';
     var el=$('sp-next'); el.style.display=nx?'block':'none';
     if(nx){ var d=new Date(nx.date+'T00:00:00'), dd=Math.round((d-new Date(t+'T00:00:00'))/86400000), opp=nx.opp&&nx.opp!=='미정'?nx.opp:'';
-      var tm=nx.time?nx.time+(/\d$/.test(nx.time)&&nx.time.indexOf(':')<0?'시':''):'', t0=String(nx.time||'').split(/[-~]/)[0].trim(); if(/^\d+$/.test(t0)) t0+='시';
+      var tm=nx.time?nx.time+(/\d$/.test(nx.time)&&nx.time.indexOf(':')<0?'시':''):'', t0=at?hm(at.h,at.m):String(nx.time||'').replace('미정','').trim();
       var m=(match?[nx.field,nx.uni?'유니폼 '+nx.uni:'',nx.att+'명 참석']:[(d.getMonth()+1)+'월 '+d.getDate()+'일('+'일월화수목금토'[d.getDay()]+')'+(tm?' '+tm:''),nx.field,nx.att+'명 참석']).filter(Boolean).join(', ');
       el.innerHTML='<b>'+(match?'오늘 '+esc(t0)+(opp?(t0?', ':'')+esc(opp)+'전':' 경기'):(opp?'vs '+esc(opp):'상대 미정')+'<em>'+(dd===0?'오늘':'D-'+dd)+'</em>')+'</b><span>'+esc(m)+'</span>'; }
     if(match) V.pause(); else playV();
@@ -1814,8 +1821,8 @@ function setupTabDrag(){
   updTabFade();
 }
 // ── Enter 버튼 이벤트 바인딩 (모듈 로드 완료 후 활성화) ──
-// 표지: 다음 경기 · 이름 목록 · 등번호 · 경기 날 명단과 1~4쿼터 라인업 (앱 열 때 1회 조회 → 저장해 두고 다음에 바로 표시)
-(async function fillSplash(){
+// 표지: 다음 경기 · 이름 목록 · 등번호 · 경기 날 명단과 1~4쿼터 라인업 (앱 열 때·표지로 돌아올 때·라인업 공개 시각에 조회 → 저장해 두고 다음에 바로 표시)
+window.spFill=async function fillSplash(){
   const esc=x=>String(x||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const show=c=>{ window.spCover(c); try{ localStorage.setItem('suchon_cover',JSON.stringify(c)); }catch(e){} };
   try{
@@ -1841,7 +1848,8 @@ function setupTabDrag(){
     }catch(e){}
     show(c);
   }catch(e){}
-})();
+};
+window.spFill();
 window.splashEnter=function(){
   const inp=document.getElementById('sp-name'); const v=(inp&&inp.value||'').trim();
   if(!v){ toast('이름을 선택하세요'); inp&&inp.focus(); return; }
