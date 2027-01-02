@@ -190,6 +190,35 @@ select option,select optgroup{background-color:#16171c;color:#f4f7ff}
 .fb.dorm.paid{color:#000;border-style:solid;box-shadow:inset 0 0 0 2px #ff8a2a}
 .fb:disabled{cursor:default;opacity:0.85}
 .fb:disabled:hover{filter:none}
+/* 회비 현황판 (관리자) */
+.fbd-top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.fbd-l{font-size:11.5px;color:var(--cl-silver);margin-bottom:5px}
+.fbd-n{font-size:34px;font-weight:800;line-height:1;color:#fff;letter-spacing:-0.5px}
+.fbd-n small{font-size:14px;font-weight:600;color:var(--cl-silver);margin-left:3px;letter-spacing:0}
+.fbd-w{font-size:18px;font-weight:800;line-height:1.1;color:#fff;white-space:nowrap}
+.fbd-bar{display:flex;gap:2px;height:10px;margin:14px 0 9px}
+.fbd-bar i{display:block;min-width:4px;border-radius:2px}
+.fbd-bar i:first-child{border-radius:5px 2px 2px 5px}.fbd-bar i:last-child{border-radius:2px 5px 5px 2px}.fbd-bar i:only-child{border-radius:5px}
+.fbd-k{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--cl-silver)}
+.fbd-k b{color:#fff;font-weight:700;margin-left:4px}
+.fbd-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.fbd-ok{background:#1f9d5b}.fbd-yet{background:#f2b33d}.fbd-late{background:#ff4659}
+.fbd-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:18px 0 8px;font-size:13px;font-weight:700;color:#fff}
+.fbd-h span{font-size:11.5px;font-weight:600;color:var(--cl-silver);white-space:nowrap}
+.fbd-g{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.fbd-p{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;min-height:46px;padding:7px 10px;border:0;border-radius:8px;background:var(--cl-card2);color:#fff;font-family:var(--font-body);text-align:left;cursor:pointer}
+.fbd-p>span:first-child{min-width:0;font-size:13.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fbd-p>span:last-child{flex-shrink:0;text-align:right;font-size:12.5px;font-weight:700;line-height:1.35}
+.fbd-p small{display:block;font-size:10.5px;font-weight:500;color:var(--cl-silver)}
+.fbd-d{margin-top:16px;border-top:1px solid var(--cl-border);padding-top:2px}
+.fbd-d summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:700;color:#fff;cursor:pointer;list-style:none}
+.fbd-d summary::-webkit-details-marker{display:none}
+.fbd-d summary::after{content:'펼치기';font-size:11.5px;font-weight:600;color:var(--cl-silver)}
+.fbd-d[open] summary::after{content:'접기'}
+.fbd-d p{margin:0 0 8px;font-size:13px;line-height:1.65;color:#fff;word-break:keep-all}
+.fbd-d p span{display:block;font-size:11.5px;color:var(--cl-silver)}
+.fi.hit{animation:fiHit 2.2s ease-out}
+@keyframes fiHit{0%,55%{background:rgba(124,140,255,0.2);box-shadow:0 0 0 8px rgba(124,140,255,0.2)}100%{background:transparent;box-shadow:0 0 0 8px transparent}}
 
 /* ── PITCH (LINEUP) ── */
 .q-pitch{position:relative;width:100%;aspect-ratio:3/4;border-radius:8px;overflow:hidden;background:linear-gradient(180deg,#1f7a3d 0%,#176331 100%);box-shadow:inset 0 0 40px rgba(0,0,0,0.35),0 4px 18px rgba(0,0,0,0.4);touch-action:none;user-select:none}
@@ -1029,6 +1058,7 @@ textarea{width:100%;padding:12px;font:14px/1.6 var(--font-body);color:#fff;resiz
       <div style="width:7px;height:7px;border-radius:50%;background:#2ecc71;animation:pulse 2s infinite;box-shadow:0 0 8px rgba(46,204,113,0.8)"></div>
       실시간 동기화
     </div>
+    <div class="card" id="fee-board" style="display:none"></div>
     <div class="card">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
         <div class="ct" style="margin-bottom:0" id="fee-title">회비 현황</div>
@@ -1942,6 +1972,7 @@ function updateNameBanner(){
     if(lateForm) lateForm.style.display='none';
   }
   const dnb=document.getElementById('dues-notice-btn'); if(dnb) dnb.style.display=isAdmin()?'block':'none';
+  renderFeeBoard();
   if(document.getElementById('s-late')?.classList.contains('on')) renderLate();
   if(typeof renderHomeHero==='function') renderHomeHero();
   if(typeof maybePromptPos==='function') maybePromptPos();
@@ -2211,7 +2242,44 @@ window.toggleFee=async function(name,month){
   else nx=true;
   await update(ref(db,FEE_PATH+'/'+name),{[month]:nx});
 };
+// 회비 현황판(관리자만): 기한 지난 미납 / 이번 분기 아직 안 냄(기한 전) / 다 냄 · 이름을 누르면 아래 그 사람 줄로 이동
+let feeBoardOpen=false;
+function renderFeeBoard(){
+  const box=document.getElementById('fee-board'); if(!box) return;
+  if(!isAdmin()||SEASON_PREVIEW||!members.length){ box.style.display='none'; box.innerHTML=''; return; }
+  const late=[],yet=[],done=[]; let until='';
+  members.forEach((m,i)=>{
+    const od=overdueMonths(m.name), up=feeUpcoming(m.name); if(up) until=up.until;
+    const r={i,name:m.name,months:od.length?od:(up?up.months:[]),next:od.length&&up?up.months:[]};
+    r.amt=feeSum(m.name,r.months); r.nextAmt=feeSum(m.name,r.next);
+    (od.length?late:up?yet:done).push(r);
+  });
+  const by=(a,b)=>b.amt-a.amt||a.name.localeCompare(b.name,'ko'); late.sort(by); yet.sort(by);
+  const sum=(L,k)=>L.reduce((a,x)=>a+x[k],0), won=n=>n.toLocaleString()+'원', n=late.length+yet.length;
+  const cell=r=>`<button class="fbd-p" onclick="feeJump(${r.i})"><span>${r.name}</span><span>${won(r.amt)}<small>${monthsTxt(r.months)}</small>${r.next.length?`<small>${monthsTxt(r.next)}도 아직</small>`:''}</span></button>`;
+  const sec=(cls,t,L,side)=>L.length?`<div class="fbd-h"><div><i class="fbd-dot ${cls}"></i>${t} ${L.length}명</div><span>${side}</span></div><div class="fbd-g">${L.map(cell).join('')}</div>`:'';
+  const seg=(cls,L)=>L.length?`<i class="${cls}" style="flex:${L.length} 1 0"></i>`:'';
+  const key=(cls,t,L)=>`<span><i class="fbd-dot ${cls}"></i>${t}<b>${L.length}명</b></span>`;
+  const full=done.filter(r=>feeStat(r.name).allPaid), part=done.filter(r=>!full.includes(r));
+  const names=L=>L.map(r=>r.name).sort((a,b)=>a.localeCompare(b,'ko')).join(', ');
+  box.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px"><div class="ct" style="margin-bottom:0">회비 현황판</div><div style="font-size:11px;color:var(--cl-silver)">관리자만 보여요</div></div>
+    <div class="fbd-top"><div><div class="fbd-l">안 낸 사람</div><div class="fbd-n">${n}<small>/ ${members.length}명</small></div></div>
+      <div style="text-align:right"><div class="fbd-l">받을 회비</div><div class="fbd-w">${won(sum(late,'amt')+sum(late,'nextAmt')+sum(yet,'amt'))}</div></div></div>
+    <div class="fbd-bar">${seg('fbd-ok',done)}${seg('fbd-yet',yet)}${seg('fbd-late',late)}</div>
+    <div class="fbd-k">${key('fbd-ok','다 냄',done)}${key('fbd-yet','기한 전',yet)}${key('fbd-late','기한 지남',late)}</div>
+    ${sec('fbd-late','기한 지난 미납',late,won(sum(late,'amt')))}
+    ${sec('fbd-yet','아직 안 냄',yet,until+'까지')}
+    ${done.length?`<details class="fbd-d"${feeBoardOpen?' open':''} ontoggle="feeBoardToggle(this.open)"><summary>다 낸 사람 ${done.length}명</summary>${full.length?`<p><span>1년 완납</span>${names(full)}</p>`:''}${part.length?`<p><span>이번 분기까지 냄</span>${names(part)}</p>`:''}</details>`:''}`;
+  box.style.display='block';
+}
+window.feeBoardToggle=function(o){ feeBoardOpen=o; };
+window.feeJump=function(i){
+  const el=document.querySelectorAll('#fee-list .fi')[i]; if(!el) return;
+  el.scrollIntoView({block:'center',behavior:'smooth'});
+  el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit');
+};
 function renderFee(){
+  renderFeeBoard();
   const list=document.getElementById('fee-list');
   const sorted=[...members];
   list.innerHTML=`<div style="display:flex;gap:12px;flex-wrap:wrap;font-size:9px;color:var(--cl-silver);margin-bottom:12px;letter-spacing:0.5px">
@@ -5783,4 +5851,4 @@ function renderAll(){renderMembers();renderGames();renderSchedule();fillNameSele
 
 </script>
 </body>
-</html>
+</html>
