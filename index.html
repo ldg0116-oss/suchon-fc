@@ -947,7 +947,7 @@ textarea{width:100%;padding:12px;font:14px/1.6 var(--font-body);color:#fff;resiz
 <div id="dorm-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);z-index:999;align-items:flex-end;justify-content:center">
   <div class="edit-sheet" style="padding-bottom:30px">
     <div class="edit-sheet-title"><span id="dorm-title">휴면 설정</span><button onclick="closeDormEdit()" class="bsm" style="background:#1c1d24;color:#a3a5b0">닫기</button></div>
-    <div style="font-size:13px;color:#a3a5b0;line-height:1.6;margin:-6px 0 12px">휴면할 달을 눌러 고르세요. 고른 달은 <b style="color:#fff">투표 명단에서 빠지고 · 회비 1만 원</b>으로 계산돼요.</div>
+    <div style="font-size:13px;color:#a3a5b0;line-height:1.6;margin:-6px 0 12px">휴면할 달을 눌러 고르세요. 고른 달은 <b style="color:#fff">투표 명단에서 빠지고 · 한 달마다 분기 회비에서 1만 원</b>이 빠져요. (골키퍼 제외)</div>
     <div id="dorm-body"></div>
     <button class="btn btn-gold" onclick="saveDormEdit()">저장</button>
   </div>
@@ -2483,6 +2483,13 @@ function overdueMonths(name){
   for(let i=1;i<=curM;i++){ if(!paid[i]) arr.push(i); }
   return arr;
 }
+// 미납 달을 분기로 묶음: [{q:1, span:'1~3월', due:'1월 31일', amt:남은 금액, part:일부 납부 여부}]
+function feeQuarters(name,months){
+  const f=fees[name]||{};
+  return [1,2,3,4].map(q=>({q,m:q*3-2,ms:months.filter(i=>Math.ceil(i/3)===q)})).filter(x=>x.ms.length)
+    .map(({q,m,ms})=>({q,span:`${m}~${m+2}월`,due:`${m}월 ${new Date(FEE_SEASON,m,0).getDate()}일`,amt:feeSum(name,ms),part:[m,m+1,m+2].some(i=>f[i]===true)}));
+}
+const quarterTxt=(name,months)=>{ const q=feeQuarters(name,months).map(x=>x.q); return (q.length>2&&q[q.length-1]-q[0]===q.length-1?q[0]+'~'+q[q.length-1]:q.join('·'))+'분기'; };
 let _overdueTimer=null;
 const overdueOpen=()=>document.getElementById('overdue-modal').style.display==='flex';
 // 앱으로 다시 들어올 때마다(다른 앱에 갔다 오거나 화면을 다시 켤 때) 미납이 남아 있으면 팝업을 다시 띄움
@@ -2510,14 +2517,13 @@ function showOverdue(name, months, feeAmt, late){
   hi.textContent=name+' 님, 미납 내역이 있습니다';
   let html='';
   if(feeAmt>0){
-    const chips=months.map(m=>`<span class="badge bgr" style="margin:2px">${m}월</span>`).join('');
+    const rows=feeQuarters(name,months).map((x,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;${i?'border-top:1px solid rgba(214,69,69,0.18);margin-top:9px;padding-top:9px':''}">
+        <span style="color:var(--cl-silver);line-height:1.5"><b style="display:block;font-size:15px;color:#fff">${x.q}분기 회비</b>${x.span} · <span style="white-space:nowrap">기한 ${x.due}</span>${x.part?'<br>일부 납부 · 남은 금액':''}</span>
+        <span style="font-family:var(--font-display);font-size:20px;color:#ff8080;letter-spacing:1px;white-space:nowrap">${x.amt.toLocaleString()}원</span>
+      </div>`).join('');
     html+=`<div style="background:rgba(214,69,69,0.06);border:1px solid rgba(214,69,69,0.25);border-radius:6px;padding:12px 13px;margin-bottom:10px">
       <div style="font-size:10px;color:var(--cl-gold);font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px">▸ 회비 미납</div>
-      <div style="display:flex;flex-wrap:wrap;gap:2px;margin-bottom:10px">${chips}</div>
-      <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px">
-        <span style="color:var(--cl-silver)">미납 ${months.length}회차 (월 ${monthFee(name).toLocaleString()}원)</span>
-        <span style="font-family:var(--font-display);font-size:20px;color:#ff8080;letter-spacing:1px">${feeAmt.toLocaleString()}원</span>
-      </div>
+      ${rows}
     </div>`;
   }
   if(late.total>0){
@@ -5311,7 +5317,7 @@ function renderHomeHero(){
     let months=[]; try{ months=overdueMonths(myName)||[]; }catch(e){}
     let lt={total:0}; try{ lt=lateOwed(myName)||{total:0}; }catch(e){}
     if(!months.length && !lt.total){ const up=feeUpcoming(myName); feeTxt=feeStat(myName).allPaid?'완납':(up?up.short+'까지':'미납 없음'); }
-    else { feeTxt=months.length?`미납 ${months.length}개월`:`벌금 ${lt.total.toLocaleString()}원`; feeCls='c-l'; }
+    else { feeTxt=months.length?`${quarterTxt(myName,months)} 미납`:`벌금 ${lt.total.toLocaleString()}원`; feeCls='c-l'; }
   }
   const two=`<div class="h-two">
     <div onclick="goTab('stats')" style="cursor:pointer"><div class="h-sq">${IC.trophy}</div><div style="min-width:0"><div class="h-l">시즌 전적</div><div class="h-v">${w}승 ${d}무 ${l}패</div>${myG?`<div class="h-me-rec">내 경기 ${myG} · <b>${myW}승</b> · 승률 <b>${myRate}%</b></div>`:''}</div></div>
@@ -5448,13 +5454,13 @@ window.buildDuesText=function(){
   if(!L.length) t+='납부 기한이 지난 미납은 없습니다. 감사합니다 🙏\n';
   L.forEach(x=>{
     const parts=[];
-    if(x.months.length) parts.push(`회비 ${monthsTxt(x.months)}`);
+    if(x.months.length) parts.push(`${quarterTxt(x.name,x.months)} 회비`);
     if(x.late) parts.push(`벌금 ${x.lateCnt}건`);
     t+=`· ${x.name} — ${parts.join(' + ')} : ${x.total.toLocaleString()}원\n`;
   });
   const up=members.map(x=>feeUpcoming(x.name)).filter(Boolean);
-  if(up.length) t+=`\n⏰ ${m}~${m+2}월분 회비 납부 기한은 ${up[0].until}입니다. (아직 안 내신 분 ${up.length}명)\n`;
-  t+=`\n월 회비 2만원 (GK·휴면 1만원)\n`;
+  if(up.length) t+=`\n⏰ ${Math.ceil(m/3)}분기(${m}~${m+2}월) 회비 납부 기한은 ${up[0].until}입니다. (아직 안 내신 분 ${up.length}명)\n`;
+  t+=`\n분기 회비 6만원 (GK·휴면 3만원)\n`;
   if(acct) t+=`💳 ${acct}\n`;
   t+=`\n입금 후 말씀 주시면 앱에 바로 반영할게요.\n앱 회비 탭에서도 확인 가능합니다 🙏`;
   document.getElementById('dues-txt').value=t;
@@ -5703,24 +5709,28 @@ const RN_SECTIONS=[
 <li>쿼터 탭에서 경기를 연결하면 <b>그 경기의 참석자</b>로 명단이 자동 연계됩니다.</li>
 <li><b>투표를 수정하면</b> 쿼터·경기 화면에 <em>실시간 반영</em>됩니다. 저장된 라인업은 유지되고, 쿼터 탭의 <span class="rn-pill g">🔄 최신 투표 반영</span>을 누르면 최신 참석자로 명단을 되돌립니다.</li>
 <li><b>출전 명단 편집</b>에서 용병 추가, 부상·불참 제외, 당일 포지션 지정이 가능합니다.</li>
-<li>휴면 회원은 투표·명단에서 제외됩니다. 휴면은 <b>달별로</b> 설정하며, 휴면인 달은 회비 <em>1만 원</em>입니다. <span class="rn-new">NEW</span></li>
+<li>휴면 회원은 투표·명단에서 제외됩니다. 휴면은 <b>달별로</b> 설정하며, 휴면 한 달마다 분기 회비에서 <em>1만 원</em>이 빠집니다 (골키퍼 제외). <span class="rn-new">NEW</span></li>
 <li><b>투표 마감</b> — 매주 <em>목요일 23:59</em> (금요일 0시). 앱이 <b>자동으로 마감</b>하고 참석자로 경기 기록을 만듭니다. <span class="rn-new">NEW</span></li>
 <li><b>투표 항목</b> — <span class="rn-pill g">참석</span> <span class="rn-pill b">보류</span> <span class="rn-pill r">불참</span> <span class="rn-new">NEW</span></li>
 <li><b>보류자 추가 기한</b> — 목요일 마감 때 '보류'인 인원은 <em>토요일 자정까지</em> 참석/불참 의사를 알려주세요. 마감 후에는 앱에서 직접 바꿀 수 없고 <b>관리자가 변경</b>하며, 참석으로 바뀌면 출전 명단에 자동 추가됩니다. 그때까지 의사 표시가 없으면 <em>벌금</em> <span class="rn-new">NEW</span></li>
 <li><b>팀 행사 투표</b> — 공식 투표이므로 기한 내 미참여 시 벌금 (단, <b>블루체크 수요조사는 제외</b>) <span class="rn-new">NEW</span></li>
 </ul>`],
-['회비','포지션·상태에 따라 월 회비가 자동 적용됩니다.',`
-<table class="rn-tb"><thead><tr><th>구분</th><th>월 회비</th></tr></thead><tbody>
-<tr><td>일반 선수</td><td><em>20,000원</em></td></tr><tr><td>골키퍼 (GK)</td><td><em>10,000원</em></td></tr><tr><td>휴면 회원</td><td><em>10,000원</em></td></tr></tbody></table>
-<p class="rn-small">※ 관리자가 포지션을 GK로 지정하면 회비가 자동으로 1만원으로 반영됩니다.</p>
-<p style="margin-top:12px"><b>납부 방식</b> <span class="rn-new">NEW</span></p>
-<table class="rn-tb"><thead><tr><th>구분</th><th>1년 납부</th><th>분기 납부</th></tr></thead><tbody>
-<tr><td>일반 회원</td><td><em>22만 원</em></td><td><em>6만 원</em></td></tr>
-<tr><td>골키퍼</td><td><em>12만 원</em></td><td><em>3만 원</em></td></tr>
-<tr><td>휴면 회원</td><td><em>12만 원</em></td><td><em>3만 원</em></td></tr></tbody></table>
+['회비','회비는 분기(3개월)마다 냅니다. 금액은 포지션·휴면에 따라 자동 적용됩니다.',`
+<table class="rn-tb"><thead><tr><th>구분</th><th>분기 회비</th><th>1년 한 번에</th></tr></thead><tbody>
+<tr><td>일반 회원</td><td><em>6만 원</em></td><td><em>22만 원</em></td></tr>
+<tr><td>골키퍼 (GK)</td><td><em>3만 원</em></td><td><em>12만 원</em></td></tr>
+<tr><td>휴면 회원</td><td><em>3만 원</em></td><td><em>12만 원</em></td></tr></tbody></table>
+<p class="rn-small">※ 관리자가 포지션을 GK로 지정하면 분기 3만 원이 자동으로 적용됩니다.</p>
+<p style="margin-top:12px"><b>납부 기한</b> <span class="rn-new">NEW</span></p>
+<table class="rn-tb"><thead><tr><th>분기</th><th>기한</th></tr></thead><tbody>
+<tr><td>1분기 (1~3월)</td><td><em>1월 31일</em></td></tr>
+<tr><td>2분기 (4~6월)</td><td><em>4월 30일</em></td></tr>
+<tr><td>3분기 (7~9월)</td><td><em>7월 31일</em></td></tr>
+<tr><td>4분기 (10~12월)</td><td><em>10월 31일</em></td></tr></tbody></table>
 <ul class="rn-list">
+<li><b>1년 한 번에</b> 낼 때는 <em>1월 31일까지</em> <span class="rn-new">NEW</span></li>
+<li><b>미납 알림</b> — 기한이 지나면 안 낸 분기와 금액이 <b>앱에 들어올 때마다</b> 표시됩니다. <span class="rn-new">NEW</span></li>
 <li><b>입회비 없음</b> (유니폼 홈/어웨이는 별도 구매) <span class="rn-new">NEW</span></li>
-<li><b>1년 납부</b>는 <em>1월 말일까지</em>, <b>분기 납부</b>는 분기 첫 달(<em>1·4·7·10월</em>) 안에 <span class="rn-new">NEW</span></li>
 <li><b>골키퍼 페이백</b> — 1년 기준 키퍼 참석률 <em>2/3 이상</em>이면 <em>전액 페이백</em>. 단, 참석률 <em>30% 미만</em>이면 다음 해 <b>1년 18만 원 / 분기 4만 5천 원</b> <span class="rn-new">NEW</span></li>
 </ul>`],
 ['벌금 (지각)','지각 시 기본 벌금이 부과되고, 미납이 길어지면 증액됩니다.',`
